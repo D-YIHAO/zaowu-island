@@ -3,7 +3,16 @@
 
   const request = window.fetch.bind(window);
   const imageMessage = "云端生图暂未开通。可浏览预设示例，也可以导入已有的二创图。";
-  const modelMessage = "公开版的 Tripo 服务尚未开通。你可以直接导入本地模型并预览。";
+  const modelMessage = "暂时连不上 Tripo。你可以稍后重试，或直接导入本地模型。";
+  const local = location.hostname === "127.0.0.1";
+  const hosted = location.origin === "https://d-yihao.github.io";
+  const publicAPI = "https://6b095cf59a638f9d16a929e9--zaowu-island-api.netlify.app/api/tripo/";
+  const browserKey = "zaowu-tripo-session-v1";
+  let session = "";
+  let pending = null;
+  if (hosted) {
+    try { session = localStorage.getItem(browserKey) || ""; } catch {}
+  }
   const islandTopics = [
     {
       id: "island-showcase",
@@ -37,16 +46,19 @@
   }
 
   async function tripoRequest(path, body, csrf) {
-    // A Pages deployment serves static files. The owner runs the authenticated server on loopback.
-    if (location.hostname !== "127.0.0.1") {
+    if (!local && !hosted) {
       if (path === "config") return { ready: false, csrf: "" };
       throw new Error(modelMessage);
     }
-    const response = await request("/zaowu-island/api/tripo/" + path, {
+    const endpoint = (local ? "/zaowu-island/api/tripo/" : publicAPI) + path;
+    const headers = body === undefined ? {} : { "Content-Type": "application/json" };
+    if (local ? body !== undefined : session) headers["x-island-csrf"] = local ? csrf : session;
+    const response = await request(endpoint, {
       method: body === undefined ? "GET" : "POST",
-      headers: body === undefined ? {} : { "Content-Type": "application/json", "x-island-csrf": csrf },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      cache: "no-store"
+      cache: "no-store",
+      credentials: local ? "same-origin" : "omit"
     });
     if (path === "config" && response.status === 404) return { ready: false, csrf: "" };
     const result = await response.json();
@@ -55,12 +67,62 @@
       error.code = result.code;
       throw error;
     }
+    if (hosted && path === "config" && result.ready) {
+      session = result.csrf;
+      try { localStorage.setItem(browserKey, session); } catch {}
+    }
     return result;
   }
 
-  window.IslandPreview = Object.freeze({ imageMessage, modelMessage, tripoRequest });
+  async function startModel(image, csrf) {
+    if (local) {
+      const uploaded = await tripoRequest("upload", { image }, csrf);
+      const created = await tripoRequest("create", { uploadId: uploaded.uploadId }, csrf);
+      return { ...created, hash: uploaded.hash };
+    }
+    if (!pending || pending.image !== image || Date.now() - pending.time > 10 * 60 * 1000) {
+      pending = { image, requestId: crypto.randomUUID(), time: Date.now() };
+    }
+    try {
+      const result = await tripoRequest("create", { image, requestId: pending.requestId }, csrf);
+      pending = null;
+      return result;
+    } catch (error) {
+      if (error.code === "SESSION_EXPIRED" || error.code === "DAILY_LIMIT" || error.code === "TRIAL_LIMIT") pending = null;
+      throw error;
+    }
+  }
+
+  function bindModelDownload(element, url, name) {
+    element.onclick = hosted && url.startsWith(publicAPI) ? async event => {
+      event.preventDefault();
+      if (element.dataset.downloading) return;
+      element.dataset.downloading = "true";
+      try {
+        const response = await window.fetch(url);
+        if (!response.ok) throw new Error("下载暂未完成");
+        const blobUrl = URL.createObjectURL(await response.blob());
+        const download = document.createElement("a");
+        download.href = blobUrl;
+        download.download = name + ".glb";
+        download.click();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      } catch {
+        document.dispatchEvent(new CustomEvent("island:download-error"));
+      } finally {
+        delete element.dataset.downloading;
+      }
+    } : null;
+  }
+
+  window.IslandPreview = Object.freeze({ imageMessage, modelMessage, tripoRequest, startModel, bindModelDownload });
   window.fetch = function (input, options) {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
+    if (hosted && url.href.startsWith(publicAPI + "model?")) {
+      const headers = new Headers(options?.headers);
+      headers.set("x-island-csrf", session);
+      return request(input, { ...options, headers, credentials: "omit" });
+    }
     const isIslandAPI = url.origin === location.origin && /^\/api\/(auth|community|lux3d)\//.test(url.pathname);
     if (!isIslandAPI) return request(input, options);
     const method = (options?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();

@@ -529,7 +529,7 @@ async function luxPollTask(taskid, label, phase = "generate") {
 async function luxApplyResult(result, job) {
   if (!result.assets.glb) throw Error("任务已完成，但尚未返回 GLB；可稍后继续查询或在官方工作台下载");
   const owner = job.reference.workshopAccount || assetOwner(), payerEpoch = window.NaiwaPersonalAPI?.epoch, glb = result.assets.glb, zip = result.assets.zip;
-  generatedModel = { glb: glb.url, zip: zip?.url, taskid: job.taskid, glbAssetId: glb.id, referenceImage: job.reference.image, referenceName: job.reference.name }, $("#modelDownload").href = glb.url, $("#modelDownload").hidden = false, $("#modelDownload").textContent = "↓ 下载彩色GLB", $("#modelDownload").download = job.reference.name + ".glb";
+  generatedModel = { glb: glb.url, zip: zip?.url, taskid: job.taskid, glbAssetId: glb.id, referenceImage: job.reference.image, referenceName: job.reference.name }, $("#modelDownload").href = glb.url, $("#modelDownload").hidden = false, $("#modelDownload").textContent = "↓ 下载彩色GLB", $("#modelDownload").download = job.reference.name + ".glb", IslandPreview.bindModelDownload($("#modelDownload"), glb.url, job.reference.name);
   const archive = $("#luxDownloadZip");
   archive.hidden = !zip, zip && (archive.href = zip.url, archive.download = job.reference.name + "-PBR.zip"), luxShowReference(job.reference), job.status = "complete", luxJob = job, luxSaveJob(), luxStage("ready", "模型已生成，正在载入材质", "带材质的彩色 GLB 已准备好", true);
   let archiveWarning = "";
@@ -550,10 +550,9 @@ async function luxStartGeneration(reference) {
   try {
     location.hash = "#/print", luxJob = null, window.NaiwaModel?.clear(), generatedModel = null, modelSource = "none", $("#modelDownload").hidden = true, $("#luxDownloadZip").hidden = true, luxStage("upload", "准备这张融合图", "正在上传「" + reference.name + "」，保留当前图像作为生成参考", true);
     const image = await compressImageData(reference.image, 1200, 0.92);
-    const upload = await luxAPI("upload", { image });
     if (luxStage("generate", "提交 Tripo 建模任务", "生成带有 PBR 材质的彩色模型", true), payerEpoch !== window.NaiwaPersonalAPI?.epoch) throw Error("账号或 API 已切换，请重新生成。");
-    const created = await luxAPI("create", { uploadId: upload.uploadId });
-    luxJob = { taskid: created.taskid, reference, kind: "generation", status: "pending", created: Date.now(), referenceHash: upload.hash }, luxSaveJob(), await luxApplyResult(await luxPollTask(created.taskid, "生成彩色3D模型"), luxJob);
+    const created = await IslandPreview.startModel(image, luxConfig.csrf);
+    luxJob = { taskid: created.taskid, reference, kind: "generation", status: "pending", created: Date.now(), referenceHash: created.hash }, luxSaveJob(), await luxApplyResult(await luxPollTask(created.taskid, "生成彩色3D模型"), luxJob);
   } catch (error) {
     luxJob && error.code === "TASK_FAILED" && (luxJob.status = "failed", luxSaveJob()), luxStage("error", "模型尚未生成", error.message), toast(error.message);
   } finally {
@@ -571,6 +570,7 @@ async function generate3DModel() {
       await luxOpenConnection(true, reference);
       return;
     }
+    if (luxConfig.canGenerate === false) { wsSync(); toast("Tripo 已连接，站点 API 生成额度不足。"); return; }
     await luxStartGeneration(reference);
   } catch (error) {
     toast(error.message);
@@ -694,6 +694,7 @@ async function setupModelViewer(files, { fromAsset = false } = {}) {
   }
 }
 function init() {
+  document.addEventListener("island:download-error", () => toast("模型暂时下载失败，请稍后重试。"));
   saved = readSaved(), updateCounts(), renderFeatured(), selectCharacter("ultra"), renderCollection(), window.addEventListener("hashchange", navigate), navigate(), $("#hamburger").onclick = () => {
     let b = $(".nav-menu").classList.toggle("open");
     $("#hamburger").setAttribute("aria-expanded", String(b));
@@ -1629,7 +1630,7 @@ function nrClearPayer() {
 }
 async function nrRefreshAPI() { const config = await luxRefreshConfig(); wsSync(); return config; }
 
-async function nrOpenAPI() { const config = await nrRefreshAPI(); toast(config.ready ? "Tripo 已连接。你可以开始生成，任务会使用当前 Tripo 账户额度。" : IslandPreview.modelMessage); }
+async function nrOpenAPI() { const config = await nrRefreshAPI(); toast(config?.ready ? (config.canGenerate === false ? "Tripo 已连接，站点 API 生成额度不足。" : config.mode === "trial" ? "Tripo 已连接，公开试用每日限一次。" : "Tripo 已连接，可以开始生成模型。") : IslandPreview.modelMessage); }
 
 function nrUploadScope() {
   return $("#dialogBackdrop").hidden ? $(".page.is-active") : $("#dialogContent");
@@ -1777,7 +1778,7 @@ function wsSync() {
   const start = $("#start3DFromPrint");
   start.disabled = busy || wsReading || !reference && !pending, start.textContent = busy ? "正在处理模型…" : pending ? "继续查询已有任务" : "✳ 用这张图片生成 3D";
   for (const id of ["wsUseCurrent", "wsUseUpload", "wsChooseImage", "wsPasteImage", "wsRemoveImage", "wsModelName"]) $("#" + id).disabled = busy || wsReading;
-  $("#wsDropzone").setAttribute("aria-busy", String(wsReading)), $("#wsPersonalKeyState").textContent = luxConfig?.ready ? "Tripo 已连接 · 使用当前账户额度" : "Tripo 云端暂未连接", $("#wsConnectApi").textContent = luxConfig?.ready ? "查看 Tripo 状态" : "查看 Tripo 状态";
+  $("#wsDropzone").setAttribute("aria-busy", String(wsReading)), $("#wsPersonalKeyState").textContent = luxConfig?.ready ? (luxConfig.canGenerate === false ? "Tripo 已连接 · 生成额度不足" : "Tripo 已连接") : "Tripo 云端暂未连接", $("#wsConnectApi").textContent = luxConfig?.ready ? "查看 Tripo 状态" : "查看 Tripo 状态";
   const needsPreview = !ready && luxJob?.status === "complete";
   $("#wsPreviewRecovery").hidden = !needsPreview, $("#wsReloadPreview").disabled = busy, $("#wsPreviewLabel").textContent = ready ? "预览已载入 · 拖动旋转，滚轮或双指缩放" : busy ? "模型处理中 · 完成后自动载入" : needsPreview ? "文件已生成 · 等待载入预览" : "等待你的第一个立体角色", needsPreview && !busy && ($("#modelStatus").textContent = "已找到模型任务；预览尚未载入，可点击「重新载入预览」。"), ready && !busy && ($("#uxModelActionNote").textContent = generatedModel?.glbAssetId ? "模型已就绪，可旋转预览或导出。" : "本地模型已载入，可调整视角并导出。"), !ready && !busy && !generatedModel && ($("#uxModelActionNote").textContent = "先载入模型，再使用导出与视角工具。参考图片准备好后，也可以通过 Tripo 生成。"), wsDrawHistory();
 }
