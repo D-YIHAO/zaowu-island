@@ -6,7 +6,7 @@
   const modelMessage = "暂时连不上 Aholo。你可以稍后重试，或直接导入本地模型。";
   const local = location.hostname === "127.0.0.1";
   const hosted = location.origin === "https://d-yihao.github.io";
-  const publicAPI = "https://6b0984e146f24f1e1d4d1db6--zaowu-island-api.netlify.app/api/lux3d/";
+  const publicAPI = "https://6b0986fdb4358f0b3e860637--zaowu-island-api.netlify.app/api/lux3d/";
   const modelAPI = local ? location.origin + "/api/lux3d/" : publicAPI;
   const browserKey = "zaowu-lux3d-session-v1";
   let session = "";
