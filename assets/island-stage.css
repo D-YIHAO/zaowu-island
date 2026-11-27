@@ -1,0 +1,49 @@
+.brand-icon .island-brand-icon {
+  display: block;
+  width: 58px;
+  height: 58px;
+  border: 2px solid #91523a;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.island-stage .stage-toy {
+  bottom: var(--island-floor, 46px);
+}
+
+.island-stage .toy-far-left     { left: 5%; width: 11.3%; --island-floor: 52px; }
+.island-stage .toy-middle-left  { left: 17%; width: 12.8%; height: 77%; z-index: 5; --island-floor: 48px; }
+.island-stage .toy-near-left    { left: 30%; width: 13.4%; }
+.island-stage .toy-center      { left: 43%; width: 14%; --island-floor: 42px; }
+.island-stage .toy-near-right  { left: 57.2%; width: 14%; }
+.island-stage .toy-middle-right { left: 72%; width: 11.5%; --island-floor: 48px; }
+.island-stage .toy-far-right    { left: 84.5%; width: 12%; --island-floor: 52px; }
+
+.island-angle-art {
+  display: block;
+  width: 100%;
+  height: min(52vh, 440px);
+  object-fit: contain;
+  background: #fff3db;
+}
+
+.island-angle-tabs {
+  flex-wrap: wrap;
+}
+
+.island-angle-tabs [aria-pressed="true"] {
+  background: #ffe29b;
+}
+
+@media (max-width: 760px) {
+  .brand-icon .island-brand-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .island-stage .island-support { display: none; }
+  .island-stage .stage-toy { bottom: 27px; }
+  .island-stage .toy-near-left { left: 2%; width: 29%; }
+  .island-stage .toy-center { left: 34%; width: 32%; }
+  .island-stage .toy-near-right { left: 69%; width: 29%; }
+}

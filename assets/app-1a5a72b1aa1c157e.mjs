@@ -1,5 +1,6 @@
 window.__NAIWA_MODEL_MODULE_DATA__ = "/zaowu-island/assets/model-viewer-8f615f7a78efb72a.mjs";
-const CHARACTERS = [{ id: "nezha", name: "风火小奶神", short: "哪吒奶蛙", theme: "奶蛙二创", type: "奶蛙", image: "/zaowu-island/assets/image-e15fa6f0244ae932.webp", bg: "#ffe0d5", label: "火力全开", desc: "脚踩风火轮，手持小长枪。奶蛙虽圆，气势不能输！", detail: "风火轮、红色飘带与火尖枪，把神话英雄的风格融入奶蛙圆润的身体。" }, {"id":"goku","name":"橘星巡航员","short":"橘星巡航员","theme":"太空萌宠","type":"萌宠","image":"/zaowu-island/assets/orbit-cat.webp","bg":"#ffe9d0","label":"出舱摸鱼","desc":"出发前先伸个懒腰，今天的任务是去月球晒太阳！","detail":"软乎乎的橘猫穿上太空服，保留圆耳朵和胖爪子。"}, {"id":"sailor","name":"星星口袋","short":"星星口袋","theme":"桌面小物","type":"小物","image":"/zaowu-island/assets/star-pocket.webp","bg":"#f7dbf4","label":"灵感闪闪","desc":"捡到一颗软乎乎的星星，刚好够装进今天的口袋。","detail":"圆边星星配手写色卡，给桌面留一点发呆的地方。"}, {"id":"ultra","name":"信号小机灵","short":"信号小机灵","theme":"复古科幻","type":"科幻","image":"/zaowu-island/assets/signal-robot.webp","bg":"#dae9f5","label":"信号满格","desc":"信号满格，收到！今天负责给岛上每个新脑洞报到。","detail":"奶油色躯干、紫色头盔，再配一根橘色的小天线。"}, {"id":"sakura","name":"口袋云怪","short":"口袋云怪","theme":"原创小怪兽","type":"原创","image":"/zaowu-island/assets/cloud-monster.webp","bg":"#e9e9d5","label":"溜达中","desc":"挎好小包就出门，今天的云有点像棉花糖。","detail":"小小斜挎包、纽扣眼睛和云朵轮廓。"}], STORE_KEY = "zaowu_island_creations_v1";
+const CHARACTERS = [{"id":"goku","name":"橘星巡航员","short":"橘星巡航员","theme":"太空萌宠","type":"萌宠","image":"/zaowu-island/assets/orbit-cat.webp","bg":"#ffe9d0","label":"出舱摸鱼","desc":"出发前先伸个懒腰，今天的任务是去月球晒太阳！","detail":"软乎乎的橘猫穿上太空服，保留圆耳朵和胖爪子。"}, {"id":"sailor","name":"星星口袋","short":"星星口袋","theme":"桌面小物","type":"小物","image":"/zaowu-island/assets/star-pocket.webp","bg":"#f7dbf4","label":"灵感闪闪","desc":"捡到一颗软乎乎的星星，刚好够装进今天的口袋。","detail":"圆边星星配手写色卡，给桌面留一点发呆的地方。"}, {"id":"ultra","name":"信号小机灵","short":"信号小机灵","theme":"复古科幻","type":"科幻","image":"/zaowu-island/assets/signal-robot.webp","bg":"#dae9f5","label":"信号满格","desc":"信号满格，收到！今天负责给岛上每个新脑洞报到。","detail":"奶油色躯干、紫色头盔，再配一根橘色的小天线。"}, {"id":"sakura","name":"口袋云怪","short":"口袋云怪","theme":"原创小怪兽","type":"原创","image":"/zaowu-island/assets/cloud-monster.webp","bg":"#e9e9d5","label":"溜达中","desc":"挎好小包就出门，今天的云有点像棉花糖。","detail":"小小斜挎包、纽扣眼睛和云朵轮廓。"}, { id: "nezha", name: "风火小奶神", short: "哪吒奶蛙", theme: "奶蛙二创", type: "奶蛙", image: "/zaowu-island/assets/image-e15fa6f0244ae932.webp", bg: "#ffe0d5", label: "火力全开", desc: "脚踩风火轮，手持小长枪。奶蛙虽圆，气势不能输！", detail: "风火轮、红色飘带与火尖枪，把神话英雄的风格融入奶蛙圆润的身体。" }], STORE_KEY = "zaowu_island_creations_v1";
+const ISLAND_STAGE_CHARACTER = {"id":"green-hood","name":"绿衣大佬","short":"绿衣大佬","image":"/zaowu-island/assets/green-hood-front.webp","type":"多角度展示","desc":"一件青蛙连体衣，一张严肃的脸。点开可以查看四个角度。","detail":"绿色绒面连体衣、圆眼帽和紫色面部的多角度角色展示。"};
 let saved = [], selected = CHARACTERS[0], customUpload = null, fusionImage = null, fusionKind = "none", fusionBusy = false, modelBusy = false, generatedModel = null, mix = 70, vibe = "软萌英雄", gear = "标志性装备", printSize = 12, currentFilter = "all", modelUrl = null, toastTimer, frogSoundURL = null, frogSoundFileType = "audio", modelSource = "none", frogSoundPlayer = null;
 const LAUGH_DURATION = 1700;
 function playFrogSound() {
@@ -75,10 +76,10 @@ function routeName() {
 function navigate() {
   location.hash === "#/assets" && history.replaceState(history.state, "", "#/profile");
   const route = routeName();
-  $$(".page").forEach((el) => el.classList.toggle("is-active", el.id === "page-" + route)), $$(".nav-link").forEach((el) => el.classList.toggle("active", el.dataset.route === route)), $("#hamburger").setAttribute("aria-expanded", "false"), $(".nav-menu").classList.remove("open"), window.scrollTo({ top: 0, behavior: "instant" }), route === "collection" && renderCollection(), route === "create" && updatePreview(), document.title = `${{ home: "枣物岛", create: "造物改造所", collection: "我的奶蛙收藏馆", print: "3D工坊", about: "关于枣物岛", community: "枣友会共创基地", explore: "二创广场", collaborate: "校园合作定制", shop: "实物商店", profile: "我的个人中心", topic: "枣友会讨论" }[route]} · ZAOWU ISLAND`;
+  $$(".page").forEach((el) => el.classList.toggle("is-active", el.id === "page-" + route)), $$(".nav-link").forEach((el) => el.classList.toggle("active", el.dataset.route === route)), $("#hamburger").setAttribute("aria-expanded", "false"), $(".nav-menu").classList.remove("open"), window.scrollTo({ top: 0, behavior: "instant" }), route === "collection" && renderCollection(), route === "create" && updatePreview(), document.title = `${{ home: "枣物岛", create: "造物改造所", collection: "我的造物收藏馆", print: "3D工坊", about: "关于枣物岛", community: "枣友会共创基地", explore: "二创广场", collaborate: "校园合作定制", shop: "实物商店", profile: "我的个人中心", topic: "枣友会讨论" }[route]} · ZAOWU ISLAND`;
 }
 function charById(id) {
-  return CHARACTERS.find((c) => c.id === id);
+  return id === ISLAND_STAGE_CHARACTER.id ? ISLAND_STAGE_CHARACTER : CHARACTERS.find((c) => c.id === id);
 }
 function cardHTML(c) {
   return `<article class="character-card" tabindex="0" role="button" data-character="${c.id}" aria-label="查看${safeText(c.short)}详情"><div class="character-img" style="--card-bg:${c.bg}"><img decoding="async"  src="${c.image}" alt="${safeText(c.short)}" loading="lazy"><span class="char-sticker">✳ ${safeText(c.label)}</span></div><div class="character-body"><h3>${safeText(c.name)}</h3><p>${safeText(c.short)} · ${safeText(c.theme)}</p><div class="character-bottom"><span>首发限定 NO.0${CHARACTERS.indexOf(c) + 1}</span><span class="round-more">↗</span></div></div></article>`;
@@ -93,6 +94,21 @@ function renderFeatured() {
   });
 }
 function openCharacterModal(c) {
+  if (c?.id === ISLAND_STAGE_CHARACTER.id) {
+    const angles = [["front", "正面"], ["right", "右侧"], ["back", "背面"], ["left", "左侧"]];
+    const art = "/zaowu-island/assets/green-hood-";
+    openModal('<span class="dialog-tag">ISLAND SHOWCASE / 角色展台</span><h2 id="dialogTitle">绿衣大佬</h2><img class="dialog-art island-angle-art" id="islandAngleArt" src="' + art + 'front.webp" alt="绿衣大佬 · 正面"><div class="dialog-actions island-angle-tabs" role="group" aria-label="查看角度">' +
+      angles.map(([id, label], index) => '<button class="btn btn-outline" type="button" data-island-angle="' + id + '" aria-pressed="' + (index === 0) + '">' + label + '</button>').join("") + '</div>');
+    for (const button of $$("[data-island-angle]")) {
+      button.onclick = () => {
+        const image = $("#islandAngleArt");
+        image.src = art + button.dataset.islandAngle + ".webp";
+        image.alt = "绿衣大佬 · " + button.textContent;
+        for (const tab of $$("[data-island-angle]")) tab.setAttribute("aria-pressed", String(tab === button));
+      };
+    }
+    return;
+  }
   c && (openModal(`<span class="dialog-tag">✳ FIRST DROP · ${safeText(c.type)}</span><img decoding="async" loading="lazy"  class="dialog-art" src="${c.image}" alt="${safeText(c.short)}"><h2>${safeText(c.name)}</h2><p>${safeText(c.detail)}</p><p>小纸条：这些是已经制作好的角色示例。</p><div class="dialog-actions"><button class="btn btn-hot" id="modalCreate">用这个角色去魔改 ↗</button><button class="btn btn-outline" id="modalSave">♡ 加入收藏</button></div>`), $("#modalCreate").addEventListener("click", () => {
     selectCharacter(c.id), closeModal(), location.hash = "#/create";
   }), $("#modalSave").addEventListener("click", () => {
@@ -115,7 +131,7 @@ function updatePreview() {
   const name = $("#customName").value.trim() || (customUpload ? "未命名角色" : selected.name), hasResult = !!(fusionImage || !customUpload && selected), result = fusionImage || (customUpload ? null : selected.image), src = customUpload?.data || "/zaowu-island/assets/image-1af72016eee340d0.webp", sourceImg = $("#fusionSourceImage"), referenceSrc = customUpload?.data || selected?.reference || src;
   sourceImg.getAttribute("src") !== referenceSrc && (sourceImg.src = referenceSrc), $("#fusionSourceImage").alt = customUpload ? "用户上传的参考图" : "角色示例参考图", $("#sourceBadge").textContent = customUpload ? "你的参考图" : "示例参考图", $("#sourceCaption").textContent = customUpload ? `参考：${customUpload.name}` : "角色系列 · 示例参考图";
   const resultImg = $("#creatorPreviewImage");
-  result && resultImg.getAttribute("src") !== result && (resultImg.src = result), resultImg.hidden = !hasResult, $("#fusionEmpty").hidden = hasResult || fusionBusy, $("#fusionLoading").hidden = !fusionBusy, $("#resultBadge").hidden = !hasResult || fusionBusy, $("#resultBadge").textContent = fusionKind === "ai" ? "✦ AI实时生成" : fusionKind === "demo" ? "✦ AI融合示例" : fusionKind === "imported" ? "✦ 已导入融合图" : "✳ 预设融合图", $("#fusionStatus").textContent = fusionBusy ? "AI正在生成新形象…" : fusionKind === "ai" ? "实时AI融合 · 已生成" : fusionKind === "demo" ? "示例融合图 · 提前生成" : fusionKind === "imported" ? "外部融合图 · 已导入" : customUpload ? "等待生成 · 仅为原始参考图" : "首发融合图 · 预设示例", $("#previewCaption").textContent = fusionKind === "ai" ? "这张图片由AI根据你的参考图和奶蛙原型新生成" : fusionKind === "demo" ? "已制作的二创案例 · 预设示例" : fusionKind === "imported" ? "你导入的融合成品图" : customUpload ? "还没有融合图 · 左侧只是你的参考图片" : `${selected.short} · 已制作的融合概念图`, $("#previewName").textContent = name, $("#previewDesc").textContent = customUpload ? `参考图「${customUpload.name}」已载入。奶蛙浓度 ${mix}% · ${vibe} · ${gear}。${fusionKind === "none" ? "请点击「AI融合生成图片」生成一个新形象。" : "融合图片已就位，可以保存、下载或继续去生成3D模型。"}` : `${selected.desc} 当前参数：奶蛙浓度 ${mix}% · ${vibe} · ${gear}（预设图不随参数实时变化）。`, $("#mixValue").textContent = mix + "%", $("#fusionHelper").textContent = fusionBusy ? "AI生成中，实际调用时间由图像服务决定。" : fusionKind === "ai" ? "已生成新奶蛙图片！可以下载PNG图片或保存在收藏馆。下一步可接入Aholo Lux3D。" : fusionKind === "demo" ? "可以下载当前案例，也可以调整设定，再生成一个新的二创形象。" : fusionKind === "imported" ? "已导入你准备好的融合图片，网站没有将此图冒充为实时AI生成。" : customUpload ? "图片上传成功。点击「AI融合生成图片」，会按照你的参考图和奶蛙设定生成新的二创形象。" : "当前展示的是已经完成的概念图。想亲手体验出图流程？上传参考图，或点击左侧「先玩一下」。", $("#generateFusion").disabled = fusionBusy, $("#generateFusion").textContent = fusionBusy ? "✳ 正在生成中..." : "✦ 生成我的奶蛙二创图", $("#downloadFusion").disabled = !hasResult || fusionBusy, $("#saveCreation").textContent = customUpload && !hasResult ? "♡ 保存设计草案" : "♡ 保存融合图到收藏馆", $("#fusionResultWrap").classList.toggle("is-empty", !hasResult);
+  result && resultImg.getAttribute("src") !== result && (resultImg.src = result), resultImg.hidden = !hasResult, $("#fusionEmpty").hidden = hasResult || fusionBusy, $("#fusionLoading").hidden = !fusionBusy, $("#resultBadge").hidden = !hasResult || fusionBusy, $("#resultBadge").textContent = fusionKind === "ai" ? "✦ AI实时生成" : fusionKind === "demo" ? "✦ AI融合示例" : fusionKind === "imported" ? "✦ 已导入融合图" : "✳ 预设融合图", $("#fusionStatus").textContent = fusionBusy ? "AI正在生成新形象…" : fusionKind === "ai" ? "实时AI融合 · 已生成" : fusionKind === "demo" ? "示例融合图 · 提前生成" : fusionKind === "imported" ? "外部融合图 · 已导入" : customUpload ? "等待生成 · 仅为原始参考图" : "首发融合图 · 预设示例", $("#previewCaption").textContent = fusionKind === "ai" ? "这张图片由AI根据你的参考图和奶蛙原型新生成" : fusionKind === "demo" ? "已制作的二创案例 · 预设示例" : fusionKind === "imported" ? "你导入的融合成品图" : customUpload ? "还没有融合图 · 左侧只是你的参考图片" : `${selected.short} · 已制作的融合概念图`, $("#previewName").textContent = name, $("#previewDesc").textContent = customUpload ? `参考图「${customUpload.name}」已载入。造型融合度 ${mix}% · ${vibe} · ${gear}。${fusionKind === "none" ? "请点击「AI融合生成图片」生成一个新形象。" : "融合图片已就位，可以保存、下载或继续去生成3D模型。"}` : `${selected.desc} 当前参数：造型融合度 ${mix}% · ${vibe} · ${gear}（预设图不随参数实时变化）。`, $("#mixValue").textContent = mix + "%", $("#fusionHelper").textContent = fusionBusy ? "AI生成中，实际调用时间由图像服务决定。" : fusionKind === "ai" ? "已生成新奶蛙图片！可以下载PNG图片或保存在收藏馆。下一步可在 3D 工坊生成模型。" : fusionKind === "demo" ? "可以下载当前案例，也可以调整设定，再生成一个新的二创形象。" : fusionKind === "imported" ? "已导入你准备好的融合图片，网站没有将此图冒充为实时AI生成。" : customUpload ? "图片上传成功。点击「AI融合生成图片」，会按照你的参考图和奶蛙设定生成新的二创形象。" : "当前展示的是已经完成的概念图。想亲手体验出图流程？上传参考图，或点击左侧「先玩一下」。", $("#generateFusion").disabled = fusionBusy, $("#generateFusion").textContent = fusionBusy ? "✳ 正在生成中..." : "✦ 生成我的角色二创图", $("#downloadFusion").disabled = !hasResult || fusionBusy, $("#saveCreation").textContent = customUpload && !hasResult ? "♡ 保存设计草案" : "♡ 保存融合图到收藏馆", $("#fusionResultWrap").classList.toggle("is-empty", !hasResult);
 }
 function useLuffyExample() {
   selectCharacter("nezha");
@@ -292,17 +308,17 @@ function randomName() {
 }
 function makeSaved(c) {
   let image = fusionImage || (customUpload ? customUpload?.data : c?.image), kind = customUpload ? fusionKind === "ai" ? "fusion" : fusionKind === "demo" ? "demo" : fusionKind === "imported" ? "imported" : "draft" : "preset-saved";
-  return { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), characterId: c?.id || "custom", name: ($("#customName").value || c?.name || "我的奶蛙").trim().slice(0, 22), image, sourceImage: customUpload?.data || "/zaowu-island/assets/image-1af72016eee340d0.webp", sourceName: customUpload?.name || c?.short || "我的灵感", status: kind === "fusion" ? "实时AI融合图" : kind === "demo" ? "AI融合示例·非实时" : kind === "imported" ? "已导入融合图" : kind === "draft" ? "参考草案·未融合" : "首发概念图·已收藏", mix, vibe, gear, created: Date.now(), kind };
+  return { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), characterId: c?.id || "custom", name: ($("#customName").value || c?.name || "我的角色").trim().slice(0, 22), image, sourceImage: customUpload?.data || "/zaowu-island/assets/image-1af72016eee340d0.webp", sourceName: customUpload?.name || c?.short || "我的灵感", status: kind === "fusion" ? "实时AI融合图" : kind === "demo" ? "AI融合示例·非实时" : kind === "imported" ? "已导入融合图" : kind === "draft" ? "参考草案·未融合" : "首发概念图·已收藏", mix, vibe, gear, created: Date.now(), kind };
 }
 function saveItem(item) {
   saved.unshift(item), saved.length > 60 && (saved = saved.slice(0, 60));
   const persisted = writeSaved();
-  updateCounts(), toast(persisted ? "已收进你的奶蛙收藏馆！♡" : "已收藏到当前页面；此浏览器限制永久存储，请勿刷新。");
+  updateCounts(), toast(persisted ? "已收进你的造物收藏馆！♡" : "已收藏到当前页面；此浏览器限制永久存储，请勿刷新。");
 }
 function savePreset(c) {
   if (!c) return;
   if (saved.find((x) => x.characterId === c.id && x.kind === "preset-saved")) {
-    toast("这只奶蛙已经住进你的收藏馆啦～");
+    toast("这个角色已经住进你的收藏馆啦～");
     return;
   }
   saveItem({ id: "s" + Date.now(), characterId: c.id, name: c.name, image: c.image, sourceName: c.short, status: "预设示例·已收藏", mix: 70, vibe: "软萌英雄", gear: "标志性装备", created: Date.now(), kind: "preset-saved" });
@@ -315,7 +331,7 @@ function renderCollection() {
   $("#collectionGrid").innerHTML = data.length ? data.map((item) => {
     const id = safeText(item.id);
     return `<article class="collection-card ${item.kind === "draft" ? "custom-draft" : ""}"><div class="collection-image" data-detail="${id}" role="button" tabindex="0"><img decoding="async"  src="${item.image || "/zaowu-island/assets/image-1af72016eee340d0.webp"}" alt="${safeText(item.name)}" loading="lazy"><span class="status-chip">${safeText(item.status)}</span></div><div class="collection-info"><h3>${safeText(item.name)}</h3><p>${safeText(item.sourceName)} · ${item.kind === "draft" ? "尚未AI融合" : item.kind === "fusion" ? "实时AI已融合" : item.kind === "demo" ? "演示融合结果" : "可爱指数 MAX"}</p><div class="collection-controls"><button type="button" class="mini-btn" data-detail="${id}">查看角色 ↗</button>${item.kind !== "preset" ? `<button type="button" class="mini-btn danger" data-delete="${id}">移除 ×</button>` : `<button type="button" class="mini-btn" data-save-preset="${item.characterId}">♡ 收藏</button>`}</div></div></article>`;
-  }).join("") : '<div class="empty-state"><span>♡</span><h3>这里还空空的呢！</h3><p>去造物改造所挑一只喜欢的奶蛙，让你的宇宙热闹起来。</p><a href="#/create" class="btn btn-hot">去创造奶蛙 ↗</a></div>', $$("#collectionGrid [data-detail]").forEach((el) => {
+  }).join("") : '<div class="empty-state"><span>♡</span><h3>这里还空空的呢！</h3><p>去造物改造所挑一只喜欢的奶蛙，让你的宇宙热闹起来。</p><a href="#/create" class="btn btn-hot">去创造角色 ↗</a></div>', $$("#collectionGrid [data-detail]").forEach((el) => {
     let fn = () => detail(el.dataset.detail, data);
     el.addEventListener("click", fn), el.addEventListener("keydown", (e) => {
       e.key === "Enter" && el.tabIndex >= 0 && fn();
@@ -326,7 +342,7 @@ function detail(id, data) {
   const item = data.find((x) => x.id === id);
   if (!item) return;
   const c = charById(item.characterId);
-  openModal(`<span class="dialog-tag">♡ ${safeText(item.status)}</span><img decoding="async" loading="lazy"  class="dialog-art" src="${item.image || "/zaowu-island/assets/image-1af72016eee340d0.webp"}" alt="${safeText(item.name)}"><h2>${safeText(item.name)}</h2><p>${safeText(c?.detail || (item.kind === "draft" ? "你上传的参考图作为草案保存；只有完成图像融合后，才会出现新的奶蛙结果。" : "枣物岛首发角色"))}</p><p><strong>灵感来源：</strong>${safeText(item.sourceName)}<br><strong>角色状态：</strong>${safeText(item.status)}${item.mix ? `<br><strong>角色设定：</strong>奶蛙浓度 ${item.mix}% · ${safeText(item.vibe)} · ${safeText(item.gear)}` : ""}</p><div class="dialog-actions"><button class="btn btn-hot" id="modalGoCreator">继续魔改 ↗</button>${item.kind === "preset" ? '<button class="btn btn-outline" id="modalAdd">♡ 收入收藏馆</button>' : ""}</div>`), $("#modalGoCreator").addEventListener("click", () => {
+  openModal(`<span class="dialog-tag">♡ ${safeText(item.status)}</span><img decoding="async" loading="lazy"  class="dialog-art" src="${item.image || "/zaowu-island/assets/image-1af72016eee340d0.webp"}" alt="${safeText(item.name)}"><h2>${safeText(item.name)}</h2><p>${safeText(c?.detail || (item.kind === "draft" ? "你上传的参考图作为草案保存；只有完成图像融合后，才会出现新的奶蛙结果。" : "枣物岛首发角色"))}</p><p><strong>灵感来源：</strong>${safeText(item.sourceName)}<br><strong>角色状态：</strong>${safeText(item.status)}${item.mix ? `<br><strong>角色设定：</strong>造型融合度 ${item.mix}% · ${safeText(item.vibe)} · ${safeText(item.gear)}` : ""}</p><div class="dialog-actions"><button class="btn btn-hot" id="modalGoCreator">继续魔改 ↗</button>${item.kind === "preset" ? '<button class="btn btn-outline" id="modalAdd">♡ 收入收藏馆</button>' : ""}</div>`), $("#modalGoCreator").addEventListener("click", () => {
     c && selectCharacter(c.id), closeModal(), location.hash = "#/create";
   }), item.kind === "preset" && $("#modalAdd").addEventListener("click", () => {
     savePreset(c), closeModal();
@@ -398,27 +414,15 @@ async function ensureModelTools() {
 async function modelViewerWithURL(url) {
   await (await ensureModelTools()).loadURL(url, "Lux3D · 奶蛙模型"), modelSource = "lux";
 }
-const LUX3D_WORKSPACE = "https://lux3d.aholo3d.cn/workspace", LUX3D_KEYS = "https://labs.aholo3d.cn/api-keys", LUX3D_LOCAL = "http://127.0.0.1:4173", LUX3D_JOB_KEY = "naiwa_lux3d_job_v1";
+const LUX3D_WORKSPACE = "https://lux3d.aholo3d.cn/workspace", LUX3D_KEYS = "https://labs.aholo3d.cn/api-keys", LUX3D_LOCAL = "http://127.0.0.1:4173", LUX3D_JOB_KEY = "zaowu_tripo_job_v1";
 let luxConfig = { ready: false, csrf: "" }, luxJob = null, luxReference = null;
-async function luxAPI(path, body) {
-  const response = await fetch("/api/lux3d/" + path, { method: body === void 0 ? "GET" : "POST", headers: body === void 0 ? {} : { "Content-Type": "application/json", "x-naiwa-csrf": luxConfig.csrf }, ...body === void 0 ? {} : { body: JSON.stringify(body) }, cache: "no-store", credentials: "same-origin" });
-  let result;
-  try {
-    result = await response.json();
-  } catch {
-    throw Error("建模工作台暂时没有响应，请刷新后重试");
-  }
-  if (!response.ok) {
-    const error = Error(result.error || "Lux3D 请求未成功");
-    throw error.code = result.code, ["KEY_REQUIRED", "KEY_INVALID", "SESSION_EXPIRED"].includes(result.code) && (luxConfig.ready = false, luxShowConnection()), error;
-  }
-  return result;
-}
+async function luxAPI(path, body) { return IslandPreview.tripoRequest(path, body, luxConfig.csrf); }
+
 function luxShowConnection() {
   const element = document.getElementById("luxConnectionStatus");
-  element && (element.dataset.connected = String(luxConfig.ready), element.textContent = luxConfig.ready ? "已连接中国区" : "待连接");
+  element && (element.dataset.connected = String(luxConfig.ready), element.textContent = luxConfig.ready ? "Tripo 已连接" : "待连接");
   const button = document.getElementById("luxConnect");
-  button && (button.textContent = luxConfig.ready ? "连接设置" : "连接 Lux3D");
+  button && (button.textContent = luxConfig.ready ? "连接设置" : "查看 Tripo 状态");
 }
 async function luxRefreshConfig() {
   if (location.protocol === "file:") return luxShowConnection(), luxConfig;
@@ -432,7 +436,7 @@ async function luxRefreshConfig() {
 async function luxSnapshot() {
   const source = fusionImage || (customUpload ? null : selected?.image);
   if (!source) throw Error("请先生成或导入融合图片，再生成对应的模型");
-  return { image: source.startsWith("data:image/") ? source : await toDataURI(await (await fetch(source)).blob()), name: ($("#customName").value || selected?.name || "我的奶蛙").trim().slice(0, 80) };
+  return { image: source.startsWith("data:image/") ? source : await toDataURI(await (await fetch(source)).blob()), name: ($("#customName").value || selected?.name || "我的角色").trim().slice(0, 80) };
 }
 function luxShowReference(reference) {
   luxReference = reference;
@@ -458,7 +462,7 @@ function luxBusy(value) {
     const button = $(selector);
     button && (button.disabled = value, button.setAttribute("aria-busy", String(value)));
   }
-  $("#generate3D").textContent = value ? "✳ Lux3D 正在处理中…" : "⬡ 用融合图片生成3D模型 ↗";
+  $("#generate3D").textContent = value ? "✳ Tripo 正在处理中…" : "⬡ 用融合图片生成3D模型 ↗";
 }
 function luxHandoff(reference) {
   const form = document.createElement("form");
@@ -479,10 +483,10 @@ async function luxOpenConnection(generateAfter = false, suppliedReference = null
   }
   const imageMarkup = reference ? `<div class="lux-dialog-reference"><img decoding="async" loading="lazy"  src="${reference.image}" alt="本次模型的融合参考图"><div><b>${safeText(reference.name)}</b><small>按这张融合图生成几何、配色和材质<br>G1 · 彩色 PBR · 30万面</small></div></div>` : "";
   if (location.protocol === "file:") {
-    openModal(`<div class="lux-connection-dialog"><span class="dialog-tag">AHOLO LUX3D / 图生3D</span><h2 id="dialogTitle">把这张融合图带到建模工作台</h2>${imageMarkup}<p>在工作台连接 Lux3D 后，即可生成对应的彩色模型。当前融合图会一起带过去。</p><div class="dialog-actions"><button class="btn btn-hot" id="luxOpenLocal">打开建模工作台 ↗</button><a class="text-link" href="${LUX3D_WORKSPACE}" target="_blank" rel="noopener noreferrer">Lux3D 官方工作台 ↗</a></div><p class="lux-key-note">本地预览服务需保持运行。也可以运行项目内的「启动奶蛙工作台.cmd」。</p></div>`), $("#luxOpenLocal").onclick = () => reference ? luxHandoff(reference) : location.assign(LUX3D_LOCAL + "/#/print");
+    openModal(`<div class="lux-connection-dialog"><span class="dialog-tag">AHOLO LUX3D / 图生3D</span><h2 id="dialogTitle">把这张融合图带到建模工作台</h2>${imageMarkup}<p>在工作台查看 Tripo 状态 后，即可生成对应的彩色模型。当前融合图会一起带过去。</p><div class="dialog-actions"><button class="btn btn-hot" id="luxOpenLocal">打开建模工作台 ↗</button><a class="text-link" href="${LUX3D_WORKSPACE}" target="_blank" rel="noopener noreferrer">Lux3D 官方工作台 ↗</a></div><p class="lux-key-note">本地预览服务需保持运行。也可以运行项目内的「启动奶蛙工作台.cmd」。</p></div>`), $("#luxOpenLocal").onclick = () => reference ? luxHandoff(reference) : location.assign(LUX3D_LOCAL + "/#/print");
     return;
   }
-  await luxRefreshConfig(), openModal(`<div class="lux-connection-dialog"><span class="dialog-tag">AHOLO LUX3D / 图生3D</span><h2 id="dialogTitle">${luxConfig.ready ? "Lux3D 已连接" : "连接 Lux3D，生成彩色模型"}</h2>${imageMarkup}<form id="luxConnectForm"><label for="luxApiKey" class="lux-key-label">Lux3D 中国区 API Key${luxConfig.ready ? "（更换时填写）" : ""}</label><input id="luxApiKey" class="lux-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴你的中国区 API Key" ${luxConfig.ready ? "" : "required"}><div class="lux-key-help"><span>密钥通过加密安全会话连接，仅用于你的账号</span><a href="${LUX3D_KEYS}" target="_blank" rel="noopener noreferrer">获取 API Key ↗</a></div><p class="lux-error" id="luxConnectError" role="alert" hidden></p><div class="dialog-actions"><button type="submit" class="btn btn-hot" id="luxSaveKey">${generateAfter ? "连接并生成模型" : "保存连接"}</button>${luxConfig.ready ? '<button type="button" class="btn btn-outline" id="luxDisconnect">断开连接</button>' : ""}</div></form><p class="lux-key-note">生成和材质重绘会使用你的 Lux3D 额度。单张图片未展示的背面与遮挡部件由模型推断。</p></div>`), $("#luxConnectForm").onsubmit = async (event) => {
+  await luxRefreshConfig(), openModal(`<div class="lux-connection-dialog"><span class="dialog-tag">AHOLO LUX3D / 图生3D</span><h2 id="dialogTitle">${luxConfig.ready ? "Lux3D 已连接" : "查看 Tripo 状态，生成彩色模型"}</h2>${imageMarkup}<form id="luxConnectForm"><label for="luxApiKey" class="lux-key-label">Lux3D 中国区 API Key${luxConfig.ready ? "（更换时填写）" : ""}</label><input id="luxApiKey" class="lux-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴你的中国区 API Key" ${luxConfig.ready ? "" : "required"}><div class="lux-key-help"><span>密钥通过加密安全会话连接，仅用于你的账号</span><a href="${LUX3D_KEYS}" target="_blank" rel="noopener noreferrer">获取 API Key ↗</a></div><p class="lux-error" id="luxConnectError" role="alert" hidden></p><div class="dialog-actions"><button type="submit" class="btn btn-hot" id="luxSaveKey">${generateAfter ? "连接并生成模型" : "保存连接"}</button>${luxConfig.ready ? '<button type="button" class="btn btn-outline" id="luxDisconnect">断开连接</button>' : ""}</div></form><p class="lux-key-note">生成和材质重绘会使用你的 Lux3D 额度。单张图片未展示的背面与遮挡部件由模型推断。</p></div>`), $("#luxConnectForm").onsubmit = async (event) => {
     event.preventDefault();
     const input = $("#luxApiKey"), error = $("#luxConnectError"), button = $("#luxSaveKey"), apiKey = input.value.trim();
     input.value = "", error.hidden = true, button.disabled = true, button.textContent = "正在验证连接…";
@@ -515,10 +519,10 @@ async function luxPollTask(taskid, label, phase = "generate") {
     const status = Number(result.task.status);
     if (status === 3) return result;
     if ([4, 6].includes(status)) {
-      const error = Error(status === 6 ? "Lux3D 任务已取消" : "Lux3D 本次生成未成功，可查看官方工作台后重试");
+      const error = Error(status === 6 ? "Tripo 任务已取消" : "Tripo 本次生成未成功，可查看官方工作台后重试");
       throw error.code = "TASK_FAILED", error;
     }
-    luxStage(phase, label + (status === 0 ? " · 排队中" : " · 处理中"), "任务 " + taskid + " · Lux3D 完成后会自动载入模型和材质", true), await new Promise((resolve) => setTimeout(resolve, 2500));
+    luxStage(phase, label + (status === 0 ? " · 排队中" : " · 处理中"), "任务 " + taskid + " · Tripo 完成后会自动载入模型和材质", true), await new Promise((resolve) => setTimeout(resolve, 2500));
   }
   throw Error("任务仍在处理，已保存任务编号，可以稍后继续查询");
 }
@@ -527,14 +531,14 @@ async function luxApplyResult(result, job) {
   const owner = job.reference.workshopAccount || assetOwner(), payerEpoch = window.NaiwaPersonalAPI?.epoch, glb = result.assets.glb, zip = result.assets.zip;
   generatedModel = { glb: glb.url, zip: zip?.url, taskid: job.taskid, glbAssetId: glb.id, referenceImage: job.reference.image, referenceName: job.reference.name }, $("#modelDownload").href = glb.url, $("#modelDownload").hidden = false, $("#modelDownload").textContent = "↓ 下载彩色GLB", $("#modelDownload").download = job.reference.name + ".glb";
   const archive = $("#luxDownloadZip");
-  archive.hidden = !zip, zip && (archive.href = zip.url, archive.download = job.reference.name + "-PBR.zip"), luxShowReference(job.reference), job.status = "complete", luxJob = job, luxSaveJob(), luxStage("ready", "模型已生成，正在载入材质", "彩色 GLB 与 PBR 资源包已准备好", true);
+  archive.hidden = !zip, zip && (archive.href = zip.url, archive.download = job.reference.name + "-PBR.zip"), luxShowReference(job.reference), job.status = "complete", luxJob = job, luxSaveJob(), luxStage("ready", "模型已生成，正在载入材质", "带材质的彩色 GLB 已准备好", true);
   let archiveWarning = "";
   try {
     const { blob, archived } = await assetArchiveModel(glb.url, job, owner);
     if (owner !== assetOwner() || payerEpoch !== window.NaiwaPersonalAPI?.epoch) return;
     archived && !job.archived && (job.archived = true, luxSaveJob()), archived || (archiveWarning = " 当前浏览器未能保存创作记录，请下载彩色 GLB 备份。");
     const info = await (await ensureModelTools()).loadGLB(blob, job.reference.name);
-    modelSource = "lux", $("#modelColorStatus").textContent = (info.colorSummary || "已保留模型的原始材质和贴图。") + " 参考图已固定为「" + job.reference.name + "」，可对照检查服装、配件与背面。" + archiveWarning, luxStage("ready", "彩色3D模型已就位", "可拖动旋转、滚轮缩放，或按本次融合图重新绘制材质"), toast(archiveWarning.trim() || "彩色奶蛙模型已载入！");
+    modelSource = "lux", $("#modelColorStatus").textContent = (info.colorSummary || "已保留模型的原始材质和贴图。") + " 参考图已固定为「" + job.reference.name + "」，可对照检查服装、配件与背面。" + archiveWarning, luxStage("ready", "彩色3D模型已就位", "可拖动旋转、滚轮缩放，或导出彩色 GLB"), toast(archiveWarning.trim() || "彩色角色模型已载入！");
   } catch (error) {
     luxStage("ready", "模型已生成，预览未载入", "可下载彩色 GLB，或点击「重新载入模型」重试预览"), $("#modelColorStatus").textContent = "模型文件已生成，预览未完成：" + String(error.message || error) + archiveWarning;
   }
@@ -545,8 +549,9 @@ async function luxStartGeneration(reference) {
   luxBusy(true), luxShowReference(reference);
   try {
     location.hash = "#/print", luxJob = null, window.NaiwaModel?.clear(), generatedModel = null, modelSource = "none", $("#modelDownload").hidden = true, $("#luxDownloadZip").hidden = true, luxStage("upload", "准备这张融合图", "正在上传「" + reference.name + "」，保留当前图像作为生成参考", true);
-    const upload = await luxAPI("upload", { image: reference.image });
-    if (luxStage("generate", "提交 Lux3D G1", "生成彩色 PBR 几何和材质，目标面数 30 万面", true), payerEpoch !== window.NaiwaPersonalAPI?.epoch) throw Error("账号或 API 已切换，请重新生成。");
+    const image = await compressImageData(reference.image, 1200, 0.92);
+    const upload = await luxAPI("upload", { image });
+    if (luxStage("generate", "提交 Tripo 建模任务", "生成带有 PBR 材质的彩色模型", true), payerEpoch !== window.NaiwaPersonalAPI?.epoch) throw Error("账号或 API 已切换，请重新生成。");
     const created = await luxAPI("create", { uploadId: upload.uploadId });
     luxJob = { taskid: created.taskid, reference, kind: "generation", status: "pending", created: Date.now(), referenceHash: upload.hash }, luxSaveJob(), await luxApplyResult(await luxPollTask(created.taskid, "生成彩色3D模型"), luxJob);
   } catch (error) {
@@ -587,28 +592,8 @@ async function luxResumeJob() {
     }
   }
 }
-async function retextureCurrentModel() {
-  if (modelBusy) return;
-  if (!generatedModel?.glbAssetId || !generatedModel.referenceImage) {
-    toast("请先生成并载入对应融合图的彩色 GLB");
-    return;
-  }
-  if (await luxRefreshConfig(), !luxConfig.ready) {
-    await luxOpenConnection(false);
-    return;
-  }
-  const reference = { image: generatedModel.referenceImage, name: generatedModel.referenceName, workshopAccount: assetOwner() };
-  luxBusy(true), luxShowReference(reference);
-  try {
-    luxStage("upload", "准备原图材质参考", "使用这份模型生成时的同一张融合图", true);
-    const uploaded = await luxAPI("upload", { image: reference.image }), created = await luxAPI("retexture", { uploadId: uploaded.uploadId, artifactId: generatedModel.glbAssetId });
-    luxJob = { taskid: created.taskid, reference, kind: "retexture", status: "pending", created: Date.now(), referenceHash: uploaded.hash }, luxSaveJob(), await luxApplyResult(await luxPollTask(created.taskid, "按原融合图重绘材质"), luxJob);
-  } catch (error) {
-    error.code === "TASK_FAILED" && luxJob && (luxJob.status = "failed", luxSaveJob()), luxStage("error", "材质重绘未完成", error.message), toast(error.message);
-  } finally {
-    luxBusy(false), $("#luxResume").hidden = !luxJob?.taskid || luxJob.status === "failed";
-  }
-}
+async function retextureCurrentModel() { toast("当前工坊支持 Tripo 彩色建模和模型导出。"); }
+
 async function exportCurrentModel() {
   if (modelBusy) return;
   const format = $("#modelExportFormat").value;
@@ -709,7 +694,7 @@ async function setupModelViewer(files, { fromAsset = false } = {}) {
   }
 }
 function init() {
-  saved = readSaved(), updateCounts(), renderFeatured(), selectCharacter("nezha"), renderCollection(), window.addEventListener("hashchange", navigate), navigate(), $("#hamburger").onclick = () => {
+  saved = readSaved(), updateCounts(), renderFeatured(), selectCharacter("ultra"), renderCollection(), window.addEventListener("hashchange", navigate), navigate(), $("#hamburger").onclick = () => {
     let b = $(".nav-menu").classList.toggle("open");
     $("#hamburger").setAttribute("aria-expanded", String(b));
   }, $("#quickCollection").onclick = () => location.hash = "#/collection", $("#shuffleFeatured").onclick = () => {
@@ -874,7 +859,7 @@ async function njConfig() {
   return window.njLuxSetup && await window.njLuxSetup, njConfiguration = await njAPI("config"), njConfiguration;
 }
 function njArtwork(id) {
-  return id === "base" ? FUSION_MASCOT_IMAGE : charById(id)?.image || FUSION_MASCOT_IMAGE;
+  return charById(id)?.image || "/zaowu-island/assets/jujube-avatar.webp";
 }
 function njLoadArt() {
   document.querySelectorAll(".page.is-active img[data-nj-art]").forEach((image) => {
@@ -894,7 +879,7 @@ function njRenderGallery() {
 }
 function njCurrentWork() {
   const image = fusionImage || (customUpload ? null : selected?.image);
-  return image ? { title: document.getElementById("customName").value || selected?.name || "我的奶蛙", image, presetId: !fusionImage && !customUpload ? selected?.id : null } : null;
+  return image ? { title: document.getElementById("customName").value || selected?.name || "我的角色", image, presetId: !fusionImage && !customUpload ? selected?.id : null } : null;
 }
 function njBindWorkButtons() {
   document.addEventListener("click", (event) => {
@@ -1359,7 +1344,7 @@ async function nfRenderProfile() {
     await njConfig(), nfNavProfile();
     const member = njConfiguration.member;
     if (!member) {
-      nfProfileData = null, activity.hidden = true, activity.replaceChildren(), root.innerHTML = '<div class="nf-profile-hero"><img decoding="async" loading="lazy"  class="nf-profile-avatar" src="' + safeText(njArtwork("base")) + '" alt="奶蛙头像"><div><h1>你的枣物岛，从这里开始。</h1><p>免费加入枣友会，管理二创、讨论和实物支持。</p></div><button class="btn btn-hot" data-forum-action="profile-join">创建我的共创身份 ↗</button></div><p class="nf-profile-note">身份保存在当前浏览器，暂不支持跨设备同步。创作和浏览仍可直接使用。</p>';
+      nfProfileData = null, activity.hidden = true, activity.replaceChildren(), root.innerHTML = '<div class="nf-profile-hero"><img decoding="async" loading="lazy"  class="nf-profile-avatar" src="' + safeText(njArtwork("base")) + '" alt="枣物岛头像"><div><h1>你的枣物岛，从这里开始。</h1><p>免费加入枣友会，管理二创、讨论和实物支持。</p></div><button class="btn btn-hot" data-forum-action="profile-join">创建我的共创身份 ↗</button></div><p class="nf-profile-note">身份保存在当前浏览器，暂不支持跨设备同步。创作和浏览仍可直接使用。</p>';
       return;
     }
     const [mine, forum, gallery] = await Promise.all([njAPI("mine"), njAPI("forum?mine=1"), njAPI("gallery")]);
@@ -1373,12 +1358,12 @@ async function nfRenderProfile() {
 function nfRenderProfileTab() {
   if (!nfProfileData) return;
   const root = document.getElementById("nfProfileContent"), { works, posts, supports } = nfProfileData;
-  document.querySelectorAll(".nf-profile-tabs [data-profile-tab]").forEach((button) => button.classList.toggle("active", button.dataset.profileTab === nfProfileTab)), nfProfileTab === "works" ? root.innerHTML = works.length ? '<div class="nj-gallery">' + works.map((work) => `<article class="nj-work-card"><div class="nj-work-image"><img decoding="async"  src="${safeText(work.image)}" alt="${safeText(work.title)}" loading="lazy"><span class="nj-work-tag">${work.published ? "已公开发布" : "已下架 · 仅自己可见"}</span></div><div class="nj-work-body"><h3>${safeText(work.title)}</h3><p>${new Date(work.createdAt).toLocaleDateString("zh-CN")}</p><div class="nf-own-actions">${work.published ? `<button class="btn btn-outline" data-forum-work="${work.id}">查看作品 ↗</button>` : ""}<button class="nf-delete-work" data-profile-delete-work="${work.id}">删除作品</button></div></div></article>`).join("") + "</div>" : '<div class="nf-empty"><h3>你的第一只奶蛙，还在等一个脑洞。</h3><p>创作后点击发布，作品就会进入二创广场。</p><a class="btn btn-hot" href="#/create">去创造奶蛙 ↗</a></div>' : nfProfileTab === "posts" ? root.innerHTML = posts.length ? '<div class="nf-feed">' + posts.map(nfThreadCard).join("") + "</div>" : '<div class="nf-empty"><h3>来枣友会，聊第一句。</h3><p>晒一晒你的新作品，或者给大家出一道脑洞题。</p><button class="btn btn-hot" data-forum-action="compose">发起讨论 ↗</button></div>' : nfProfileTab === "supports" ? root.innerHTML = supports.length ? '<div class="nj-gallery">' + supports.map(clubCard).join("") + "</div>" : '<div class="nf-empty"><h3>你想拿在手里的，是哪一只？</h3><p>支持是可以撤回的未付款意向。</p><a class="btn btn-hot" href="#/explore">去支持一只奶蛙 ↗</a></div>' : root.innerHTML = '<div class="nf-empty"><h3>你收藏了 ' + saved.length + ' 只灵感。</h3><p>收藏保存在本机浏览器，可以随时回看。</p><a class="btn btn-hot" href="#/collection">打开我的收藏 ↗</a></div>';
+  document.querySelectorAll(".nf-profile-tabs [data-profile-tab]").forEach((button) => button.classList.toggle("active", button.dataset.profileTab === nfProfileTab)), nfProfileTab === "works" ? root.innerHTML = works.length ? '<div class="nj-gallery">' + works.map((work) => `<article class="nj-work-card"><div class="nj-work-image"><img decoding="async"  src="${safeText(work.image)}" alt="${safeText(work.title)}" loading="lazy"><span class="nj-work-tag">${work.published ? "已公开发布" : "已下架 · 仅自己可见"}</span></div><div class="nj-work-body"><h3>${safeText(work.title)}</h3><p>${new Date(work.createdAt).toLocaleDateString("zh-CN")}</p><div class="nf-own-actions">${work.published ? `<button class="btn btn-outline" data-forum-work="${work.id}">查看作品 ↗</button>` : ""}<button class="nf-delete-work" data-profile-delete-work="${work.id}">删除作品</button></div></div></article>`).join("") + "</div>" : '<div class="nf-empty"><h3>你的第一只奶蛙，还在等一个脑洞。</h3><p>创作后点击发布，作品就会进入二创广场。</p><a class="btn btn-hot" href="#/create">去创造角色 ↗</a></div>' : nfProfileTab === "posts" ? root.innerHTML = posts.length ? '<div class="nf-feed">' + posts.map(nfThreadCard).join("") + "</div>" : '<div class="nf-empty"><h3>来枣友会，聊第一句。</h3><p>晒一晒你的新作品，或者给大家出一道脑洞题。</p><button class="btn btn-hot" data-forum-action="compose">发起讨论 ↗</button></div>' : nfProfileTab === "supports" ? root.innerHTML = supports.length ? '<div class="nj-gallery">' + supports.map(clubCard).join("") + "</div>" : '<div class="nf-empty"><h3>你想拿在手里的，是哪一只？</h3><p>支持是可以撤回的未付款意向。</p><a class="btn btn-hot" href="#/explore">去支持一只奶蛙 ↗</a></div>' : root.innerHTML = '<div class="nf-empty"><h3>你收藏了 ' + saved.length + ' 只灵感。</h3><p>收藏保存在本机浏览器，可以随时回看。</p><a class="btn btn-hot" href="#/collection">打开我的收藏 ↗</a></div>';
 }
 function nfEditProfile() {
   const member = njConfiguration.member;
   let chosen = member.avatarPreset || "base", avatar = member.avatar || "";
-  openModal(`<span class="dialog-tag">MY CREATOR PROFILE</span><h2 id="dialogTitle">让大家认识你。</h2><form id="nfProfileForm" class="nj-form"><img decoding="async" loading="lazy"  id="nfAvatarPreview" class="nf-profile-preview" src="${safeText(nfAvatar(member))}" alt="头像预览"><span class="nj-form-note">选一只奶蛙作为头像，或上传自己的图片。</span><div class="nf-avatar-picker">${["base", "nezha", "goku", "sailor", "ultra", "sakura"].map((id) => `<button type="button" data-profile-avatar="${id}" class="${chosen === id && !avatar ? "active" : ""}" aria-label="选择${id}头像"><img decoding="async" loading="lazy"  src="${safeText(njArtwork(id))}" alt="奶蛙头像"></button>`).join("")}</div><div class="nj-field"><label for="nfAvatarFile">上传头像（选填）</label><input id="nfAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="nj-field"><label for="nfNickname">公开昵称 *</label><input id="nfNickname" name="nickname" required minlength="2" maxlength="30" value="${safeText(member.nickname)}"></div><div class="nj-field"><label for="nfBio">一句话介绍</label><textarea id="nfBio" name="bio" maxlength="160" placeholder="你喜欢怎样的奶蛙？">${safeText(member.bio || "")}</textarea></div><button class="btn btn-hot" type="submit">保存个人资料</button><p id="nfProfileStatus" class="nf-form-status" role="status"></p></form>`), document.querySelectorAll("[data-profile-avatar]").forEach((button) => button.onclick = () => {
+  openModal(`<span class="dialog-tag">MY CREATOR PROFILE</span><h2 id="dialogTitle">让大家认识你。</h2><form id="nfProfileForm" class="nj-form"><img decoding="async" loading="lazy"  id="nfAvatarPreview" class="nf-profile-preview" src="${safeText(nfAvatar(member))}" alt="头像预览"><span class="nj-form-note">选一只奶蛙作为头像，或上传自己的图片。</span><div class="nf-avatar-picker">${["base", "nezha", "goku", "sailor", "ultra", "sakura"].map((id) => `<button type="button" data-profile-avatar="${id}" class="${chosen === id && !avatar ? "active" : ""}" aria-label="选择${id}头像"><img decoding="async" loading="lazy"  src="${safeText(njArtwork(id))}" alt="枣物岛头像"></button>`).join("")}</div><div class="nj-field"><label for="nfAvatarFile">上传头像（选填）</label><input id="nfAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="nj-field"><label for="nfNickname">公开昵称 *</label><input id="nfNickname" name="nickname" required minlength="2" maxlength="30" value="${safeText(member.nickname)}"></div><div class="nj-field"><label for="nfBio">一句话介绍</label><textarea id="nfBio" name="bio" maxlength="160" placeholder="你喜欢怎样的奶蛙？">${safeText(member.bio || "")}</textarea></div><button class="btn btn-hot" type="submit">保存个人资料</button><p id="nfProfileStatus" class="nf-form-status" role="status"></p></form>`), document.querySelectorAll("[data-profile-avatar]").forEach((button) => button.onclick = () => {
     chosen = button.dataset.profileAvatar, avatar = "", document.getElementById("nfAvatarFile").value = "", document.getElementById("nfAvatarPreview").src = njArtwork(chosen), document.querySelectorAll("[data-profile-avatar]").forEach((item) => item.classList.toggle("active", item === button));
   });
   const fileInput = document.getElementById("nfAvatarFile");
@@ -1570,7 +1555,7 @@ function setupUserExperience() {
       uxSyncModel();
     }
   }, openTechModal = function() {
-    openModal('<span class="dialog-tag">从图片到实物</span><h2 id="dialogTitle">先确认形象，再确认实物。</h2><ol class="ux-workflow-list"><li><b>创作二创图片</b><p>上传清晰参考图，调整设定，生成并选定喜欢的奶蛙。</p></li><li><b>制作彩色 3D 模型</b><p>用二创图生成模型，或导入已有模型，旋转检查配件和背面。</p></li><li><b>确认样品与报价</b><p>团队检查尺寸、壁厚、支撑与材料，再确认实样、费用和交期。</p></li><li><b>确认后制作与交付</b><p>提交制作意向不会直接付款。方案确认后，再安排打印、后处理与交付。</p></li></ol><button type="button" class="btn btn-hot" id="uxWorkflowStart">去创作我的奶蛙</button>'), $("#uxWorkflowStart").onclick = () => {
+    openModal('<span class="dialog-tag">从图片到实物</span><h2 id="dialogTitle">先确认形象，再确认实物。</h2><ol class="ux-workflow-list"><li><b>创作二创图片</b><p>上传清晰参考图，调整设定，生成并选定喜欢的奶蛙。</p></li><li><b>制作彩色 3D 模型</b><p>用二创图生成模型，或导入已有模型，旋转检查配件和背面。</p></li><li><b>确认样品与报价</b><p>团队检查尺寸、壁厚、支撑与材料，再确认实样、费用和交期。</p></li><li><b>确认后制作与交付</b><p>提交制作意向不会直接付款。方案确认后，再安排打印、后处理与交付。</p></li></ol><button type="button" class="btn btn-hot" id="uxWorkflowStart">去创作我的角色</button>'), $("#uxWorkflowStart").onclick = () => {
       closeModal(), location.hash = "#/create";
     };
   }, $("#referenceChoose").onclick = () => {
@@ -1603,7 +1588,7 @@ function setupUserExperience() {
     }, true);
   }
   const connected = $(".lux-connect-row>small");
-  connected && (connected.textContent = "3D 建模使用你的 Lux3D 账户额度");
+  connected && (connected.textContent = "3D 建模由 Tripo 提供");
   let returnFocus = null, previousOverflow = "", background = [];
   const previousOpen = openModal, previousClose = closeModal;
   openModal = function(markup) {
@@ -1642,14 +1627,9 @@ function nrClearPayer() {
   }
   luxJob = null, generatedModel = null, modelSource = "none", window.NaiwaModel?.clear(), $("#modelDownload").hidden = true, $("#luxDownloadZip").hidden = true, window.dispatchEvent(new CustomEvent("naiwa:api-change")), nrRefreshAPI();
 }
-async function nrRefreshAPI() {
-  try {
-    return luxConfig = await fusionRequest("config"), luxShowConnection(), $("#luxConnectionStatus").textContent = luxConfig.ready ? "我的 API 已连接" : "云端生成待接入", $("#luxConnect").textContent = luxConfig.ready ? "管理我的 API" : "生成状态", $(".lux-connect-row>small").textContent = "体验版可导入本地模型", luxConfig;
-  } catch {
-    return null;
-  }
-}
-async function nrOpenAPI() { toast(IslandPreview.modelMessage); }
+async function nrRefreshAPI() { const config = await luxRefreshConfig(); wsSync(); return config; }
+
+async function nrOpenAPI() { const config = await nrRefreshAPI(); toast(config.ready ? "Tripo 已连接。你可以开始生成，任务会使用当前 Tripo 账户额度。" : IslandPreview.modelMessage); }
 
 function nrUploadScope() {
   return $("#dialogBackdrop").hidden ? $(".page.is-active") : $("#dialogContent");
@@ -1778,14 +1758,14 @@ function setupRelease() {
   }), nrEnhanceUploads(), nrRestoreDraft(), nrRefreshAPI(), setInterval(nrCheckVersion, 6e4), window.addEventListener("focus", () => void nrCheckVersion());
 }
 let wsReady = false, wsMode = "current", wsReference = null, wsNameEdited = false, wsReading = false, wsAutoRestore = false, wsLastInput = "", wsLastHistory = "";
-const wsAccountKey = () => window.NaiwaAccount?.current?.id || "guest", wsHistoryKey = () => "naiwa-workshop-tasks-v2:" + encodeURIComponent(wsAccountKey());
+const wsAccountKey = () => window.NaiwaAccount?.current?.id || "guest", wsHistoryKey = () => "zaowu-tripo-workshop-v1:" + encodeURIComponent(wsAccountKey());
 function wsMessage(message, error = false) {
   const node = $("#wsReferenceStatus");
   node.textContent = message, node.dataset.error = String(error);
 }
 function wsCurrentReference() {
   const image = fusionImage || (customUpload ? null : selected?.image);
-  return image ? { image, name: $("#customName").value.trim() || selected?.name || "我的立体奶蛙" } : null;
+  return image ? { image, name: $("#customName").value.trim() || selected?.name || "我的立体角色" } : null;
 }
 function wsChosenReference() {
   return wsMode === "current" ? wsCurrentReference() : wsReference;
@@ -1797,9 +1777,9 @@ function wsSync() {
   const start = $("#start3DFromPrint");
   start.disabled = busy || wsReading || !reference && !pending, start.textContent = busy ? "正在处理模型…" : pending ? "继续查询已有任务" : "✳ 用这张图片生成 3D";
   for (const id of ["wsUseCurrent", "wsUseUpload", "wsChooseImage", "wsPasteImage", "wsRemoveImage", "wsModelName"]) $("#" + id).disabled = busy || wsReading;
-  $("#wsDropzone").setAttribute("aria-busy", String(wsReading)), $("#wsPersonalKeyState").textContent = luxConfig?.ready ? "个人 API 已连接 · 使用你的额度" : "尚未连接你的个人 API", $("#wsConnectApi").textContent = luxConfig?.ready ? "管理个人 API" : "连接个人 API";
+  $("#wsDropzone").setAttribute("aria-busy", String(wsReading)), $("#wsPersonalKeyState").textContent = luxConfig?.ready ? "Tripo 已连接 · 使用当前账户额度" : "Tripo 云端暂未连接", $("#wsConnectApi").textContent = luxConfig?.ready ? "查看 Tripo 状态" : "查看 Tripo 状态";
   const needsPreview = !ready && luxJob?.status === "complete";
-  $("#wsPreviewRecovery").hidden = !needsPreview, $("#wsReloadPreview").disabled = busy, $("#wsPreviewLabel").textContent = ready ? "预览已载入 · 拖动旋转，滚轮或双指缩放" : busy ? "模型处理中 · 完成后自动载入" : needsPreview ? "文件已生成 · 等待载入预览" : "等待你的第一只立体奶蛙", needsPreview && !busy && ($("#modelStatus").textContent = "已找到模型任务；预览尚未载入，可点击「重新载入预览」。"), ready && !busy && ($("#uxModelActionNote").textContent = generatedModel?.glbAssetId ? "模型已就绪，可按原参考图重新上色、导出或预约实物制作。" : "本地模型已载入，可调整视角并导出。重新上色用于本站生成的云端模型。"), !ready && !busy && !generatedModel && ($("#uxModelActionNote").textContent = "先载入模型，再使用导出与视角工具。参考图片准备好后，也可以使用自己的 API 生成。"), wsDrawHistory();
+  $("#wsPreviewRecovery").hidden = !needsPreview, $("#wsReloadPreview").disabled = busy, $("#wsPreviewLabel").textContent = ready ? "预览已载入 · 拖动旋转，滚轮或双指缩放" : busy ? "模型处理中 · 完成后自动载入" : needsPreview ? "文件已生成 · 等待载入预览" : "等待你的第一个立体角色", needsPreview && !busy && ($("#modelStatus").textContent = "已找到模型任务；预览尚未载入，可点击「重新载入预览」。"), ready && !busy && ($("#uxModelActionNote").textContent = generatedModel?.glbAssetId ? "模型已就绪，可旋转预览或导出。" : "本地模型已载入，可调整视角并导出。"), !ready && !busy && !generatedModel && ($("#uxModelActionNote").textContent = "先载入模型，再使用导出与视角工具。参考图片准备好后，也可以通过 Tripo 生成。"), wsDrawHistory();
 }
 async function wsLoadImage(file) {
   if (!file || modelBusy || wsReading) return;
@@ -1813,7 +1793,7 @@ async function wsLoadImage(file) {
   }
   wsReading = true, wsMessage("正在准备参考图片…"), wsSync();
   try {
-    wsReference = { image: await optimizeUpload(file), name: file.name.replace(/\.[^.]+$/, "").slice(0, 80) || "我的立体奶蛙" }, wsMode = "upload", wsNameEdited = false, wsMessage("图片已就绪。确认名称后点击生成；选择和粘贴图片不会提交任务。");
+    wsReference = { image: await optimizeUpload(file), name: file.name.replace(/\.[^.]+$/, "").slice(0, 80) || "我的立体角色" }, wsMode = "upload", wsNameEdited = false, wsMessage("图片已就绪。确认名称后点击生成；选择和粘贴图片不会提交任务。");
   } catch {
     wsMessage("无法读取这张图片，请换成清晰的 JPG、PNG 或 WEBP 后重试。", true);
   } finally {
@@ -1878,7 +1858,7 @@ function wsDrawHistory() {
     const icon = document.createElement("span");
     icon.textContent = job.status === "complete" ? "⬡" : job.status === "failed" ? "!" : "◷", icon.setAttribute("aria-hidden", "true");
     const info = document.createElement("div"), title = document.createElement("b"), detail2 = document.createElement("small");
-    if (title.textContent = job.reference.name || "我的立体奶蛙", detail2.textContent = (job.status === "complete" ? "模型文件已完成" : job.status === "failed" ? "这次任务未完成" : "已有任务，可继续查询") + " · " + new Date(job.created).toLocaleDateString("zh-CN") + " · #" + job.taskid, info.append(title, detail2), row.append(icon, info), job.status !== "failed") {
+    if (title.textContent = job.reference.name || "我的立体角色", detail2.textContent = (job.status === "complete" ? "模型文件已完成" : job.status === "failed" ? "这次任务未完成" : "已有任务，可继续查询") + " · " + new Date(job.created).toLocaleDateString("zh-CN") + " · #" + job.taskid, info.append(title, detail2), row.append(icon, info), job.status !== "failed") {
       const button = document.createElement("button");
       button.type = "button", button.textContent = job.status === "complete" ? "载入预览" : "继续查询", button.onclick = async () => {
         modelBusy || (luxJob = { ...job, reference: { ...job.reference } }, luxShowReference(job.reference), await luxResumeJob(), wsSync());
@@ -1906,6 +1886,7 @@ async function wsRestoreExisting() {
 function setupWorkshopWorkspace() {
   if (wsReady) return;
   wsReady = true;
+  $("#retextureModel").hidden = true;
   const originalSync = uxSyncModel;
   uxSyncModel = function() {
     originalSync(), wsSync();
@@ -1915,7 +1896,7 @@ function setupWorkshopWorkspace() {
     if (location.hash !== "#/print") return originalSnapshot();
     const chosen = wsChosenReference();
     if (!chosen) throw Error("请先在工坊选择、粘贴或拖入一张二创图片。");
-    return { image: chosen.image.startsWith("data:image/") ? chosen.image : await toDataURI(await (await fetch(chosen.image)).blob()), name: ($("#wsModelName").value.trim() || chosen.name || "我的立体奶蛙").slice(0, 80), workshopAccount: wsAccountKey() };
+    return { image: chosen.image.startsWith("data:image/") ? chosen.image : await toDataURI(await (await fetch(chosen.image)).blob()), name: ($("#wsModelName").value.trim() || chosen.name || "我的立体角色").slice(0, 80), workshopAccount: wsAccountKey() };
   };
   const originalStart = luxStartGeneration;
   luxStartGeneration = async function(reference) {
@@ -2143,7 +2124,7 @@ async function assetArchiveModel(url, job, owner) {
   const response = await fetch(url, { credentials: "same-origin", cache: "no-store" });
   if (!response.ok) throw Error("模型下载暂时中断，请重新载入这个任务");
   const blob = await response.blob(), header = new DataView(await blob.slice(0, 12).arrayBuffer());
-  if (blob.size < 20 || header.getUint32(0, true) !== 1179937895 || header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== blob.size) throw Error("Lux3D 返回的文件无法识别为完整的 GLB 模型");
+  if (blob.size < 20 || header.getUint32(0, true) !== 1179937895 || header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== blob.size) throw Error("Tripo 返回的文件无法识别为完整的 GLB 模型");
   if (job.archived) return { blob, archived: true };
   try {
     return await assetPut({ id, owner, type: "model", name: job.reference.name, blob, image: job.reference.image, time: Date.now() }), { blob, archived: true };
@@ -2244,7 +2225,7 @@ function setupAssets() {
       uxSyncModel();
     }
   }, $("#assetRegenerate").onclick = () => {
-    modelBusy || confirm("重新生成会使用你的个人 API 积分，原模型会保留在创作记录中。继续吗？") && generate3DModel();
+    modelBusy || confirm("重新生成会使用 Tripo 额度，原模型会保留在创作记录中。继续吗？") && generate3DModel();
   }, $("#assetMore").onclick = () => {
     assetLimit += 6, assetRender();
   }, window.addEventListener("hashchange", () => void assetRender()), window.addEventListener("naiwa-account-change", () => void assetRender()), window.NaiwaAccount.ready.then(async () => {

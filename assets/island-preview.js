@@ -3,7 +3,7 @@
 
   const request = window.fetch.bind(window);
   const imageMessage = "云端生图暂未开通。可浏览预设示例，也可以导入已有的二创图。";
-  const modelMessage = "云端建模暂未开通。可以直接导入本地 3D 模型并预览。";
+  const modelMessage = "公开版的 Tripo 服务尚未开通。你可以直接导入本地模型并预览。";
   const islandTopics = [
     {
       id: "island-showcase",
@@ -36,7 +36,29 @@
     }));
   }
 
-  window.IslandPreview = Object.freeze({ imageMessage, modelMessage });
+  async function tripoRequest(path, body, csrf) {
+    // A Pages deployment serves static files. The owner runs the authenticated server on loopback.
+    if (location.hostname !== "127.0.0.1") {
+      if (path === "config") return { ready: false, csrf: "" };
+      throw new Error(modelMessage);
+    }
+    const response = await request("/zaowu-island/api/tripo/" + path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: body === undefined ? {} : { "Content-Type": "application/json", "x-island-csrf": csrf },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: "no-store"
+    });
+    if (path === "config" && response.status === 404) return { ready: false, csrf: "" };
+    const result = await response.json();
+    if (!response.ok) {
+      const error = new Error(result.error || "Tripo 服务请求未完成。");
+      error.code = result.code;
+      throw error;
+    }
+    return result;
+  }
+
+  window.IslandPreview = Object.freeze({ imageMessage, modelMessage, tripoRequest });
   window.fetch = function (input, options) {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
     const isIslandAPI = url.origin === location.origin && /^\/api\/(auth|community|lux3d)\//.test(url.pathname);
