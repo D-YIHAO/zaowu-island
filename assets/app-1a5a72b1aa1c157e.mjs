@@ -414,15 +414,15 @@ async function ensureModelTools() {
 async function modelViewerWithURL(url) {
   await (await ensureModelTools()).loadURL(url, "Lux3D · 奶蛙模型"), modelSource = "lux";
 }
-const LUX3D_WORKSPACE = "https://lux3d.aholo3d.cn/workspace", LUX3D_KEYS = "https://labs.aholo3d.cn/api-keys", LUX3D_LOCAL = "http://127.0.0.1:4173", LUX3D_JOB_KEY = "zaowu_tripo_job_v1";
+const LUX3D_WORKSPACE = "https://3d.aholo.cn/lux3d/home", LUX3D_KEYS = "https://labs.aholo.cn/api-keys", LUX3D_LOCAL = "http://127.0.0.1:4173", LUX3D_JOB_KEY = "zaowu_lux3d_job_v1";
 let luxConfig = { ready: false, csrf: "" }, luxJob = null, luxReference = null;
-async function luxAPI(path, body) { return IslandPreview.tripoRequest(path, body, luxConfig.csrf); }
+async function luxAPI(path, body) { return IslandPreview.luxRequest(path, body); }
 
 function luxShowConnection() {
   const element = document.getElementById("luxConnectionStatus");
-  element && (element.dataset.connected = String(luxConfig.ready), element.textContent = luxConfig.ready ? "Tripo 已连接" : "待连接");
+  element && (element.dataset.connected = String(luxConfig.ready), element.textContent = luxConfig.ready ? "Aholo 中国区已连接" : "待连接");
   const button = document.getElementById("luxConnect");
-  button && (button.textContent = luxConfig.ready ? "连接设置" : "查看 Tripo 状态");
+  button && (button.textContent = luxConfig.ready ? "连接设置" : "连接 Aholo API");
 }
 async function luxRefreshConfig() {
   if (location.protocol === "file:") return luxShowConnection(), luxConfig;
@@ -462,7 +462,7 @@ function luxBusy(value) {
     const button = $(selector);
     button && (button.disabled = value, button.setAttribute("aria-busy", String(value)));
   }
-  $("#generate3D").textContent = value ? "✳ Tripo 正在处理中…" : "⬡ 用融合图片生成3D模型 ↗";
+  $("#generate3D").textContent = value ? "✳ Lux3D 正在处理中…" : "⬡ 用融合图片生成3D模型 ↗";
 }
 function luxHandoff(reference) {
   const form = document.createElement("form");
@@ -474,7 +474,7 @@ function luxHandoff(reference) {
   document.body.appendChild(form), form.submit();
 }
 async function luxOpenConnection(generateAfter = false, suppliedReference = null) {
-  if (window.IslandPreview) { toast(IslandPreview.modelMessage); return; }
+  if (modelBusy) { toast("请先等当前建模任务返回。"); return; }
   let reference = suppliedReference;
   if (!reference) try {
     reference = await luxSnapshot();
@@ -483,17 +483,19 @@ async function luxOpenConnection(generateAfter = false, suppliedReference = null
   }
   const imageMarkup = reference ? `<div class="lux-dialog-reference"><img decoding="async" loading="lazy"  src="${reference.image}" alt="本次模型的融合参考图"><div><b>${safeText(reference.name)}</b><small>按这张融合图生成几何、配色和材质<br>G1 · 彩色 PBR · 30万面</small></div></div>` : "";
   if (location.protocol === "file:") {
-    openModal(`<div class="lux-connection-dialog"><span class="dialog-tag">AHOLO LUX3D / 图生3D</span><h2 id="dialogTitle">把这张融合图带到建模工作台</h2>${imageMarkup}<p>在工作台查看 Tripo 状态 后，即可生成对应的彩色模型。当前融合图会一起带过去。</p><div class="dialog-actions"><button class="btn btn-hot" id="luxOpenLocal">打开建模工作台 ↗</button><a class="text-link" href="${LUX3D_WORKSPACE}" target="_blank" rel="noopener noreferrer">Lux3D 官方工作台 ↗</a></div><p class="lux-key-note">本地预览服务需保持运行。也可以运行项目内的「启动奶蛙工作台.cmd」。</p></div>`), $("#luxOpenLocal").onclick = () => reference ? luxHandoff(reference) : location.assign(LUX3D_LOCAL + "/#/print");
+    openModal(`<div class="lux-connection-dialog"><span class="dialog-tag">AHOLO LUX3D / 图生3D</span><h2 id="dialogTitle">把这张融合图带到建模工作台</h2>${imageMarkup}<p>在工作台连接 Aholo API 后，即可生成对应的彩色模型。当前融合图会一起带过去。</p><div class="dialog-actions"><button class="btn btn-hot" id="luxOpenLocal">打开建模工作台 ↗</button><a class="text-link" href="${LUX3D_WORKSPACE}" target="_blank" rel="noopener noreferrer">Lux3D 官方工作台 ↗</a></div><p class="lux-key-note">本地预览服务需保持运行。也可以运行项目内的「启动奶蛙工作台.cmd」。</p></div>`), $("#luxOpenLocal").onclick = () => reference ? luxHandoff(reference) : location.assign(LUX3D_LOCAL + "/#/print");
     return;
   }
-  await luxRefreshConfig(), openModal(`<div class="lux-connection-dialog"><span class="dialog-tag">AHOLO LUX3D / 图生3D</span><h2 id="dialogTitle">${luxConfig.ready ? "Lux3D 已连接" : "查看 Tripo 状态，生成彩色模型"}</h2>${imageMarkup}<form id="luxConnectForm"><label for="luxApiKey" class="lux-key-label">Lux3D 中国区 API Key${luxConfig.ready ? "（更换时填写）" : ""}</label><input id="luxApiKey" class="lux-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴你的中国区 API Key" ${luxConfig.ready ? "" : "required"}><div class="lux-key-help"><span>密钥通过加密安全会话连接，仅用于你的账号</span><a href="${LUX3D_KEYS}" target="_blank" rel="noopener noreferrer">获取 API Key ↗</a></div><p class="lux-error" id="luxConnectError" role="alert" hidden></p><div class="dialog-actions"><button type="submit" class="btn btn-hot" id="luxSaveKey">${generateAfter ? "连接并生成模型" : "保存连接"}</button>${luxConfig.ready ? '<button type="button" class="btn btn-outline" id="luxDisconnect">断开连接</button>' : ""}</div></form><p class="lux-key-note">生成和材质重绘会使用你的 Lux3D 额度。单张图片未展示的背面与遮挡部件由模型推断。</p></div>`), $("#luxConnectForm").onsubmit = async (event) => {
+  const connection = await luxRefreshConfig();
+  if (!connection.csrf) { toast(IslandPreview.modelMessage); return; }
+  openModal(`<div class="lux-connection-dialog"><span class="dialog-tag">AHOLO LUX3D / 图生3D</span><h2 id="dialogTitle">${luxConfig.ready ? "Lux3D 已连接" : "连接 Aholo API，生成彩色模型"}</h2>${imageMarkup}<form id="luxConnectForm"><label for="luxApiKey" class="lux-key-label">Lux3D 中国区 API Key${luxConfig.ready ? "（更换时填写）" : ""}</label><input id="luxApiKey" class="lux-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴你的中国区 API Key" ${luxConfig.ready ? "" : "required"}><div class="lux-key-help"><span>密钥通过加密安全会话连接，仅用于你的账号</span><a href="${LUX3D_KEYS}" target="_blank" rel="noopener noreferrer">获取 API Key ↗</a></div><p class="lux-error" id="luxConnectError" role="alert" hidden></p><div class="dialog-actions"><button type="submit" class="btn btn-hot" id="luxSaveKey">${generateAfter ? "连接并生成模型" : "保存连接"}</button>${luxConfig.ready ? '<button type="button" class="btn btn-outline" id="luxDisconnect">断开连接</button>' : ""}</div></form><p class="lux-key-note">生成会使用你的 Aholo 额度。单张图片未展示的背面与遮挡部件由模型推断。</p></div>`), $("#luxConnectForm").onsubmit = async (event) => {
     event.preventDefault();
     const input = $("#luxApiKey"), error = $("#luxConnectError"), button = $("#luxSaveKey"), apiKey = input.value.trim();
     input.value = "", error.hidden = true, button.disabled = true, button.textContent = "正在验证连接…";
     try {
-      if (apiKey) await luxAPI("connect", { apiKey });
+      if (apiKey) { await luxAPI("connect", { apiKey }); nrClearPayer(); }
       else if (!luxConfig.ready) throw Error("请先填写中国区 API Key");
-      await luxRefreshConfig(), closeModal(), generateAfter && reference ? await luxStartGeneration(reference) : toast("Lux3D 已连接，可以生成彩色模型了");
+      await nrRefreshAPI(), closeModal(), generateAfter && reference ? await luxStartGeneration(reference) : toast("Lux3D 已连接，可以生成彩色模型了");
     } catch (cause) {
       error.isConnected && (error.textContent = cause.message, error.hidden = false);
     } finally {
@@ -502,7 +504,7 @@ async function luxOpenConnection(generateAfter = false, suppliedReference = null
   };
   const disconnect = $("#luxDisconnect");
   disconnect && (disconnect.onclick = async () => {
-    await luxAPI("disconnect", {}), await luxRefreshConfig(), closeModal(), toast("已断开本次 Lux3D 连接");
+    try { await luxAPI("disconnect", {}); nrClearPayer(); await nrRefreshAPI(); closeModal(); toast("已断开 Aholo 连接。"); } catch (error) { toast(error.message); }
   });
 }
 async function luxPollTask(taskid, label, phase = "generate") {
@@ -519,10 +521,10 @@ async function luxPollTask(taskid, label, phase = "generate") {
     const status = Number(result.task.status);
     if (status === 3) return result;
     if ([4, 6].includes(status)) {
-      const error = Error(status === 6 ? "Tripo 任务已取消" : "Tripo 本次生成未成功，可查看官方工作台后重试");
+      const error = Error(status === 6 ? "Lux3D 任务已取消" : "Lux3D 本次生成未成功，可查看官方工作台后重试");
       throw error.code = "TASK_FAILED", error;
     }
-    luxStage(phase, label + (status === 0 ? " · 排队中" : " · 处理中"), "任务 " + taskid + " · Tripo 完成后会自动载入模型和材质", true), await new Promise((resolve) => setTimeout(resolve, 2500));
+    luxStage(phase, label + (status === 0 ? " · 排队中" : " · 处理中"), "任务 " + taskid + " · Lux3D 完成后会自动载入模型和材质", true), await new Promise((resolve) => setTimeout(resolve, 2500));
   }
   throw Error("任务仍在处理，已保存任务编号，可以稍后继续查询");
 }
@@ -550,8 +552,8 @@ async function luxStartGeneration(reference) {
   try {
     location.hash = "#/print", luxJob = null, window.NaiwaModel?.clear(), generatedModel = null, modelSource = "none", $("#modelDownload").hidden = true, $("#luxDownloadZip").hidden = true, luxStage("upload", "准备这张融合图", "正在上传「" + reference.name + "」，保留当前图像作为生成参考", true);
     const image = await compressImageData(reference.image, 1200, 0.92);
-    if (luxStage("generate", "提交 Tripo 建模任务", "生成带有 PBR 材质的彩色模型", true), payerEpoch !== window.NaiwaPersonalAPI?.epoch) throw Error("账号或 API 已切换，请重新生成。");
-    const created = await IslandPreview.startModel(image, luxConfig.csrf);
+    if (luxStage("generate", "提交 Lux3D G1", "生成彩色 PBR 几何和材质，目标面数 30 万面", true), payerEpoch !== window.NaiwaPersonalAPI?.epoch) throw Error("账号或 API 已切换，请重新生成。");
+    const created = await IslandPreview.startModel(image);
     luxJob = { taskid: created.taskid, reference, kind: "generation", status: "pending", created: Date.now(), referenceHash: created.hash }, luxSaveJob(), await luxApplyResult(await luxPollTask(created.taskid, "生成彩色3D模型"), luxJob);
   } catch (error) {
     luxJob && error.code === "TASK_FAILED" && (luxJob.status = "failed", luxSaveJob()), luxStage("error", "模型尚未生成", error.message), toast(error.message);
@@ -570,7 +572,6 @@ async function generate3DModel() {
       await luxOpenConnection(true, reference);
       return;
     }
-    if (luxConfig.canGenerate === false) { wsSync(); toast("Tripo 已连接，站点 API 生成额度不足。"); return; }
     await luxStartGeneration(reference);
   } catch (error) {
     toast(error.message);
@@ -592,7 +593,7 @@ async function luxResumeJob() {
     }
   }
 }
-async function retextureCurrentModel() { toast("当前工坊支持 Tripo 彩色建模和模型导出。"); }
+async function retextureCurrentModel() { toast("当前工坊支持 Lux3D 彩色建模和模型导出。"); }
 
 async function exportCurrentModel() {
   if (modelBusy) return;
@@ -1589,7 +1590,7 @@ function setupUserExperience() {
     }, true);
   }
   const connected = $(".lux-connect-row>small");
-  connected && (connected.textContent = "3D 建模由 Tripo 提供");
+  connected && (connected.textContent = "3D 建模使用你的 Lux3D 账户额度");
   let returnFocus = null, previousOverflow = "", background = [];
   const previousOpen = openModal, previousClose = closeModal;
   openModal = function(markup) {
@@ -1630,7 +1631,7 @@ function nrClearPayer() {
 }
 async function nrRefreshAPI() { const config = await luxRefreshConfig(); wsSync(); return config; }
 
-async function nrOpenAPI() { const config = await nrRefreshAPI(); toast(config?.ready ? (config.canGenerate === false ? "Tripo 已连接，站点 API 生成额度不足。" : config.mode === "trial" ? "Tripo 已连接，公开试用每日限一次。" : "Tripo 已连接，可以开始生成模型。") : IslandPreview.modelMessage); }
+async function nrOpenAPI() { return luxOpenConnection(); }
 
 function nrUploadScope() {
   return $("#dialogBackdrop").hidden ? $(".page.is-active") : $("#dialogContent");
@@ -1742,7 +1743,7 @@ function setupRelease() {
     previous(), $("#sourceBadge").textContent = customUpload ? "你上传的参考图" : "原始 IP · 未融合", $("#sourceCaption").textContent = customUpload ? "参考：" + customUpload.name : (selected?.short || "原始 IP") + " · 原始角色参考";
   };
   const dimensions = document.createElement("div");
-  dimensions.className = "editor-field", dimensions.innerHTML = '<label for="fusionDimensions">生成图片尺寸</label><select id="fusionDimensions"><option value="1024x1536">竖版 2:3 · 1024 × 1536</option><option value="1024x1024">方图 1:1 · 1024 × 1024</option><option value="1536x1024">横版 3:2 · 1536 × 1024</option></select><small>保留完整角色；输出会适配所选画布，不拉伸、不裁掉配件。</small>', $("#customName").closest(".editor-field").before(dimensions), $("#fusionDimensions").addEventListener("change", () => updatePreview()), $("#customName").value = "", $("#customName").placeholder = selected?.name || "给你的奶蛙起个名字", renderCreatorOptions(), updatePreview(), luxOpenConnection = async () => nrOpenAPI(), $("#luxConnect").onclick = () => void nrOpenAPI(), window.NaiwaPersonalAPI = { open: nrOpenAPI, refresh: nrRefreshAPI, get epoch() {
+  dimensions.className = "editor-field", dimensions.innerHTML = '<label for="fusionDimensions">生成图片尺寸</label><select id="fusionDimensions"><option value="1024x1536">竖版 2:3 · 1024 × 1536</option><option value="1024x1024">方图 1:1 · 1024 × 1024</option><option value="1536x1024">横版 3:2 · 1536 × 1024</option></select><small>保留完整角色；输出会适配所选画布，不拉伸、不裁掉配件。</small>', $("#customName").closest(".editor-field").before(dimensions), $("#fusionDimensions").addEventListener("change", () => updatePreview()), $("#customName").value = "", $("#customName").placeholder = selected?.name || "给你的奶蛙起个名字", renderCreatorOptions(), updatePreview(), $("#luxConnect").onclick = () => void nrOpenAPI(), window.NaiwaPersonalAPI = { open: nrOpenAPI, refresh: nrRefreshAPI, get epoch() {
     return nrEpoch;
   } };
   const oldOpen = openModal;
@@ -1759,7 +1760,7 @@ function setupRelease() {
   }), nrEnhanceUploads(), nrRestoreDraft(), nrRefreshAPI(), setInterval(nrCheckVersion, 6e4), window.addEventListener("focus", () => void nrCheckVersion());
 }
 let wsReady = false, wsMode = "current", wsReference = null, wsNameEdited = false, wsReading = false, wsAutoRestore = false, wsLastInput = "", wsLastHistory = "";
-const wsAccountKey = () => window.NaiwaAccount?.current?.id || "guest", wsHistoryKey = () => "zaowu-tripo-workshop-v1:" + encodeURIComponent(wsAccountKey());
+const wsAccountKey = () => window.NaiwaAccount?.current?.id || "guest", wsHistoryKey = () => "zaowu-lux3d-workshop-v1:" + encodeURIComponent(wsAccountKey());
 function wsMessage(message, error = false) {
   const node = $("#wsReferenceStatus");
   node.textContent = message, node.dataset.error = String(error);
@@ -1778,9 +1779,9 @@ function wsSync() {
   const start = $("#start3DFromPrint");
   start.disabled = busy || wsReading || !reference && !pending, start.textContent = busy ? "正在处理模型…" : pending ? "继续查询已有任务" : "✳ 用这张图片生成 3D";
   for (const id of ["wsUseCurrent", "wsUseUpload", "wsChooseImage", "wsPasteImage", "wsRemoveImage", "wsModelName"]) $("#" + id).disabled = busy || wsReading;
-  $("#wsDropzone").setAttribute("aria-busy", String(wsReading)), $("#wsPersonalKeyState").textContent = luxConfig?.ready ? (luxConfig.canGenerate === false ? "Tripo 已连接 · 生成额度不足" : "Tripo 已连接") : "Tripo 云端暂未连接", $("#wsConnectApi").textContent = luxConfig?.ready ? "查看 Tripo 状态" : "查看 Tripo 状态";
+  $("#wsDropzone").setAttribute("aria-busy", String(wsReading)), $("#wsPersonalKeyState").textContent = luxConfig?.ready ? "Aholo 已连接 · 使用你的额度" : "Aholo API 尚未连接", $("#wsConnectApi").textContent = luxConfig?.ready ? "管理 Aholo 连接" : "连接 Aholo API";
   const needsPreview = !ready && luxJob?.status === "complete";
-  $("#wsPreviewRecovery").hidden = !needsPreview, $("#wsReloadPreview").disabled = busy, $("#wsPreviewLabel").textContent = ready ? "预览已载入 · 拖动旋转，滚轮或双指缩放" : busy ? "模型处理中 · 完成后自动载入" : needsPreview ? "文件已生成 · 等待载入预览" : "等待你的第一个立体角色", needsPreview && !busy && ($("#modelStatus").textContent = "已找到模型任务；预览尚未载入，可点击「重新载入预览」。"), ready && !busy && ($("#uxModelActionNote").textContent = generatedModel?.glbAssetId ? "模型已就绪，可旋转预览或导出。" : "本地模型已载入，可调整视角并导出。"), !ready && !busy && !generatedModel && ($("#uxModelActionNote").textContent = "先载入模型，再使用导出与视角工具。参考图片准备好后，也可以通过 Tripo 生成。"), wsDrawHistory();
+  $("#wsPreviewRecovery").hidden = !needsPreview, $("#wsReloadPreview").disabled = busy, $("#wsPreviewLabel").textContent = ready ? "预览已载入 · 拖动旋转，滚轮或双指缩放" : busy ? "模型处理中 · 完成后自动载入" : needsPreview ? "文件已生成 · 等待载入预览" : "等待你的第一个立体角色", needsPreview && !busy && ($("#modelStatus").textContent = "已找到模型任务；预览尚未载入，可点击「重新载入预览」。"), ready && !busy && ($("#uxModelActionNote").textContent = generatedModel?.glbAssetId ? "模型已就绪，可旋转预览或导出。" : "本地模型已载入，可调整视角并导出。"), !ready && !busy && !generatedModel && ($("#uxModelActionNote").textContent = "先载入模型，再使用导出与视角工具。参考图片准备好后，也可以通过 Aholo Lux3D 生成。"), wsDrawHistory();
 }
 async function wsLoadImage(file) {
   if (!file || modelBusy || wsReading) return;
@@ -2125,7 +2126,7 @@ async function assetArchiveModel(url, job, owner) {
   const response = await fetch(url, { credentials: "same-origin", cache: "no-store" });
   if (!response.ok) throw Error("模型下载暂时中断，请重新载入这个任务");
   const blob = await response.blob(), header = new DataView(await blob.slice(0, 12).arrayBuffer());
-  if (blob.size < 20 || header.getUint32(0, true) !== 1179937895 || header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== blob.size) throw Error("Tripo 返回的文件无法识别为完整的 GLB 模型");
+  if (blob.size < 20 || header.getUint32(0, true) !== 1179937895 || header.getUint32(4, true) !== 2 || header.getUint32(8, true) !== blob.size) throw Error("Lux3D 返回的文件无法识别为完整的 GLB 模型");
   if (job.archived) return { blob, archived: true };
   try {
     return await assetPut({ id, owner, type: "model", name: job.reference.name, blob, image: job.reference.image, time: Date.now() }), { blob, archived: true };
@@ -2226,7 +2227,7 @@ function setupAssets() {
       uxSyncModel();
     }
   }, $("#assetRegenerate").onclick = () => {
-    modelBusy || confirm("重新生成会使用 Tripo 额度，原模型会保留在创作记录中。继续吗？") && generate3DModel();
+    modelBusy || confirm("重新生成会使用你的 Aholo 额度，原模型会保留在创作记录中。继续吗？") && generate3DModel();
   }, $("#assetMore").onclick = () => {
     assetLimit += 6, assetRender();
   }, window.addEventListener("hashchange", () => void assetRender()), window.addEventListener("naiwa-account-change", () => void assetRender()), window.NaiwaAccount.ready.then(async () => {

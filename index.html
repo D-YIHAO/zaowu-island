@@ -9,7 +9,7 @@
 <link rel="icon" type="image/webp" href="/zaowu-island/assets/jujube-avatar.webp" />
 
 
-<meta name="naiwa-version" content="zaowu-island-3"><link rel="stylesheet" href="/zaowu-island/assets/site-style-f3b13f9fa598052c.css"><link rel="stylesheet" href="/zaowu-island/assets/island-stage.css">
+<meta name="naiwa-version" content="zaowu-island-4"><link rel="stylesheet" href="/zaowu-island/assets/site-style-f3b13f9fa598052c.css"><link rel="stylesheet" href="/zaowu-island/assets/island-stage.css">
 </head>
 <body>
 <div class="ambient-pattern" aria-hidden="true"></div>
@@ -112,11 +112,11 @@
   <strong>AHOLO LUX3D</strong>
   <span class="lux-status" id="luxConnectionStatus" data-connected="false">待连接</span>
   <small>G1 · 彩色 PBR · 30万面</small>
-  <button type="button" class="lux-connect-button" id="luxConnect">查看 Tripo 状态</button>
+  <button type="button" class="lux-connect-button" id="luxConnect">连接 Aholo API</button>
 </div>
 
         </div>
-        <div class="generator-state" id="generatorState" role="status" aria-live="polite"><span class="generator-led"></span><div><b id="generatorTitle">融合图 → 彩色3D模型</b><p id="generatorText">查看 Tripo 状态 后，以当前融合图生成几何、颜色和材质，完成后在模型展示台对照查看。</p></div><span class="generator-spin" id="generatorSpin" hidden>✳</span></div><div class="creator-foot-panels"><div class="small-info-card"><span>✳</span><div><b>这份可爱是认真设计的</b><small>保留奶蛙大眼睛、小表情和圆滚滚轮廓</small></div></div><div class="small-info-card"><span>◈</span><div><b>下一步：3D魔法</b><small>通过 Tripo 将参考图生成实际三维网格</small></div></div></div>
+        <div class="generator-state" id="generatorState" role="status" aria-live="polite"><span class="generator-led"></span><div><b id="generatorTitle">融合图 → 彩色3D模型</b><p id="generatorText">连接 Aholo API 后，以当前融合图生成几何、颜色和材质，完成后在模型展示台对照查看。</p></div><span class="generator-spin" id="generatorSpin" hidden>✳</span></div><div class="creator-foot-panels"><div class="small-info-card"><span>✳</span><div><b>这份可爱是认真设计的</b><small>保留奶蛙大眼睛、小表情和圆滚滚轮廓</small></div></div><div class="small-info-card"><span>◈</span><div><b>下一步：3D魔法</b><small>通过 Lux3D 将参考图生成实际三维网格</small></div></div></div>
       </div>
     </div>
   </section>
@@ -141,10 +141,10 @@
    <p id="wsReferenceStatus" class="ws-input-status" role="status" aria-live="polite">支持 JPG、PNG、WEBP，最大 12MB。</p>
    <div class="ws-input-meta" id="wsReferenceMeta" hidden><span id="wsReferenceLabel"></span><button type="button" id="wsRemoveImage">移除</button></div>
    <label class="ws-field" for="wsModelName">模型名称<input type="text" id="wsModelName" maxlength="80" placeholder="给这个立体角色起个名字"></label>
-   <div class="ws-settings-summary"><b>Tripo · 彩色模型</b><span>保留原图配色与材质，生成三维几何。<br>单张图看不到的背面和部件会由模型推断。</span></div>
+   <div class="ws-settings-summary"><b>Aholo Lux3D · G1 彩色模型</b><span>保留原图配色与材质，生成三维几何。<br>单张图看不到的背面和部件会由模型推断。</span></div>
    <button type="button" class="btn btn-hot" id="start3DFromPrint">✳ 生成 3D 模型</button>
-   <div class="ws-billing"><span id="wsPersonalKeyState">正在检查 Tripo 服务</span><button type="button" id="wsConnectApi">查看 Tripo 状态</button></div>
-   <p class="ws-billing-note">点击生成后通过 Tripo 建模。公开试用每日限一次，生成耗时取决于任务队列。</p>
+   <div class="ws-billing"><span id="wsPersonalKeyState">正在检查 Aholo 连接</span><button type="button" id="wsConnectApi">连接 Aholo API</button></div>
+   <p class="ws-billing-note">连接 Aholo 中国区 API 后，点击生成会使用你自己的 Aholo 额度。</p>
    <details class="ws-size-details"><summary>实物尺寸与导出比例</summary><p>目标高度，实际打印还需确认材料与结构。</p><div class="size-options"><button type="button" class="size-option" data-size="8">8 cm<small>迷你</small></button><button type="button" class="size-option selected" data-size="12">12 cm<small>经典</small></button><button type="button" class="size-option" data-size="15">15 cm<small>大份</small></button></div></details>
   </aside>
   <div class="ws-main">
@@ -157,14 +157,14 @@
     <div class="ws-preview-recovery" id="wsPreviewRecovery" hidden><div><b>模型文件已完成，预览尚未载入。</b><p>重新载入只会查询已有任务，不会重新生成模型。</p></div><button type="button" class="btn btn-outline" id="wsReloadPreview">重新载入预览</button></div>
     <p class="model-status" id="modelStatus" role="status" aria-live="polite">还没有模型，先放入图片或导入已有模型。</p>
     <div class="ws-view-tools"><button type="button" class="model-view-tool" id="modelResetView">⟳ 重置视角</button><button type="button" class="model-view-tool" id="modelUpright" title="将横躺的模型旋转90度">↥ 竖起模型</button><button type="button" class="model-view-tool" id="modelFrontTurn" title="旋转模型朝向90度">↻ 调整朝向</button><button type="button" class="model-view-tool" id="modelRotateToggle" aria-pressed="false">↻ 自动旋转：关</button></div>
-    <div class="lux-task" id="luxTask" role="status" aria-live="polite" hidden><div class="lux-task-top"><div><strong id="luxTaskTitle">等待模型任务</strong><p id="luxTaskDetail"></p><small id="luxTaskId"></small></div><div class="lux-task-actions"><button type="button" id="luxResume" hidden>继续查询</button><a href="https://developers.tripo3d.ai/zh" target="_blank" rel="noopener noreferrer">Tripo 开发者平台 ↗</a></div></div><ol class="lux-steps" id="luxSteps" aria-label="模型生成步骤"><li data-step="1">上传参考图</li><li data-step="2">生成彩色模型</li><li data-step="3">载入模型与材质</li></ol></div>
+    <div class="lux-task" id="luxTask" role="status" aria-live="polite" hidden><div class="lux-task-top"><div><strong id="luxTaskTitle">等待模型任务</strong><p id="luxTaskDetail"></p><small id="luxTaskId"></small></div><div class="lux-task-actions"><button type="button" id="luxResume" hidden>继续查询</button><a href="https://3d.aholo.cn/lux3d/home" target="_blank" rel="noopener noreferrer">Aholo Lux3D 工作台 ↗</a></div></div><ol class="lux-steps" id="luxSteps" aria-label="模型生成步骤"><li data-step="1">上传参考图</li><li data-step="2">生成彩色模型</li><li data-step="3">载入模型与材质</li></ol></div>
    </div>
    <div class="ws-export panel">
     <div class="ws-section-title"><span>03</span><div><h2>导出与后续制作</h2><p>先检查颜色、配件和背面，再选择用途</p></div></div>
     <div class="ws-export-controls"><label for="modelExportFormat">导出格式<select id="modelExportFormat"><option value="glb">GLB · 彩色材质（推荐）</option><option value="stl">STL · 几何（不含颜色）</option></select></label><button type="button" class="btn btn-brown" id="exportModelBtn">↓ 导出当前模型</button><button type="button" class="btn btn-outline" id="retextureModel">✦ 重绘表面颜色（不改变造型）</button></div>
-    <p class="ws-utility-note">换一张参考图可生成新的模型。Tripo 会为新任务计费。</p><button type="button" class="btn btn-outline" id="assetRegenerate">换一个版本：重新生成模型</button><div class="ws-downloads"><a class="btn btn-outline" id="modelDownload" href="#" hidden download>↓ 下载彩色 GLB</a><a class="btn btn-outline" id="luxDownloadZip" hidden download>↓ 下载 PBR 资源包</a></div>
+    <p class="ws-utility-note">换一张参考图可以生成新的模型，新任务会使用你的 Aholo 额度。</p><button type="button" class="btn btn-outline" id="assetRegenerate">换一个版本：重新生成模型</button><div class="ws-downloads"><a class="btn btn-outline" id="modelDownload" href="#" hidden download>↓ 下载彩色 GLB</a><a class="btn btn-outline" id="luxDownloadZip" hidden download>↓ 下载 PBR 资源包</a></div>
     <p id="uxModelActionNote" class="ws-utility-note">导出和视角工具将在模型载入后开放。</p><p class="model-color-status" id="modelColorStatus">保留颜色请优先选择 GLB。STL 只包含几何，不保存原图颜色。</p>
-    <details class="ux-model-technical"><summary>支持格式与打印注意事项</summary><p>支持 GLB、glTF、OBJ、STL、PLY、FBX、3MF、DAE、3DS、USDZ；可以同时选择 BIN、贴图等关联文件。本地模型留在当前浏览器。云端生成由 Tripo 提供。打印前请确认闭合、壁厚、支撑与实际尺寸。</p></details>
+    <details class="ux-model-technical"><summary>支持格式与打印注意事项</summary><p>支持 GLB、glTF、OBJ、STL、PLY、FBX、3MF、DAE、3DS、USDZ；可以同时选择 BIN、贴图等关联文件。本地模型留在当前浏览器。云端生成由 Aholo Lux3D 提供。打印前请确认闭合、壁厚、支撑与实际尺寸。</p></details>
    </div>
    <div class="ws-history panel"><div class="ws-history-heading"><h2>最近的模型任务</h2><span>当前账号在本浏览器的记录</span></div><div id="wsHistoryList"><p class="ws-history-empty">开始生成后，可在这里找回已有任务。</p></div></div>
   </div>
