@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#fff8ed" />
 <meta name="description" content="枣物岛 · 大枣创意工作室。探索角色二创、3D 模型与实物潮玩。" />
-<title>枣物岛 · ZAOWU ISLAND｜你的新角色，今天有形啦！</title>
+<title>枣物岛 · ZAOWU ISLAND｜大枣大造，脑洞成真！</title>
 <link rel="icon" type="image/webp" href="/zaowu-island/assets/cast/avatar.webp" />
 
 
-<meta name="naiwa-version" content="zaowu-island-6"><link rel="stylesheet" href="/zaowu-island/assets/site-style-f3b13f9fa598052c.css"><link rel="stylesheet" href="/zaowu-island/assets/island-stage.css?v=zaowu-island-6">
+<meta name="naiwa-version" content="zaowu-island-7"><link rel="stylesheet" href="/zaowu-island/assets/site-style-f3b13f9fa598052c.css"><link rel="stylesheet" href="/zaowu-island/assets/island-stage.css?v=zaowu-island-7">
+<link rel="stylesheet" href="/zaowu-island/assets/island-creator.css?v=zaowu-island-7">
+<link rel="stylesheet" href="/zaowu-island/assets/island-account.css?v=zaowu-island-7">
+<link rel="stylesheet" href="/zaowu-island/assets/island-model-progress.css?v=zaowu-island-7">
 </head>
 <body>
 <div class="ambient-pattern" aria-hidden="true"></div>
@@ -34,26 +37,31 @@
         <div class="hero-copy">
           <span class="eyebrow"><span class="blinking-dot"></span> WELCOME TO ZAOWU ISLAND <span class="handdraw">✳</span></span>
           <div class="hero-tag">✦ 大枣创意工作室 · 脑洞上岛啦</div>
-          <h1 id="heroTitle">你的新角色，<br><em>今天有形啦<span class="exclaim">!</span></em></h1>
-          <p class="hero-lead">宠物、原创角色、童年脑洞，都可以上岛。<br>挑张喜欢的图，把灵感捏成可以抱走的潮玩！</p>
+          <h1 id="heroTitle">有个脑洞？<br><em>枣点造起来<span class="exclaim">!</span></em></h1>
+          <p class="hero-lead">喜欢的角色撞上新的灵感，造出独一份。<br>从一张二创图，到能转一圈的 3D 模型。</p>
           <div class="hero-cta">
             <a href="#/create" class="btn btn-hot btn-xl">✦&nbsp; 创造我的角色 <span class="btn-arrow">↗</span></a>
             <a href="#/community" class="btn btn-white btn-xl">加入枣友会 <span>→</span></a>
           </div>
-          <div class="hero-footnote"><span class="avatar-stack"><img decoding="async" loading="lazy"  src="/zaowu-island/assets/cast/raccoon-frog.webp" alt="绿衣浣熊"/><img decoding="async" loading="lazy"  src="/zaowu-island/assets/cast/yellow-frog.webp" alt="原版奶蛙"/><img decoding="async" loading="lazy"  src="/zaowu-island/assets/cast/tree-frog.webp" alt="圣诞树奶蛙"/></span><span><strong>六位角色同台</strong><br>更多脑洞正在加载中...</span></div>
+          <div class="hero-footnote"><span class="avatar-stack"><img decoding="async" loading="lazy"  src="/zaowu-island/assets/cast/raccoon-frog.webp" alt="绿衣浣熊"/><img decoding="async" loading="lazy"  src="/zaowu-island/assets/cast/yellow-frog.webp" alt="原版奶蛙"/><img decoding="async" loading="lazy"  src="/zaowu-island/assets/cast/tree-frog.webp" alt="圣诞树奶蛙"/></span><span><strong>七位角色同台</strong><br>更多脑洞正在加载中...</span></div>
         </div>
         <div class="hero-visual hero-stage-wrap" aria-label="枣物岛互动潮玩展示台">
           <div class="hero-stage-caption"><span>✦ WELCOME TO THE TOYVERSE</span><b>岛上第一批造物 · 全员集合!</b><small>点击角色，拖动查看 3D 模型</small></div>
           <div class="hero-stage island-stage" id="heroStage" role="group" aria-label="造物立体陈列舞台">
             <div class="hero-stage-orbit" aria-hidden="true"></div><span class="hero-stage-spark sp-a">✳</span><span class="hero-stage-spark sp-b">✧</span><span class="hero-stage-spark sp-c">✦</span>
+            <div class="island-stage-wing island-stage-wing-left">
             <button class="stage-toy toy-far-left" type="button" data-stage-character="spider-frog" aria-label="查看蜘蛛蛙的 3D 模型"><img decoding="async" src="/zaowu-island/assets/cast/spider-frog.webp" alt="蜘蛛蛙"/><span class="toy-plinth"></span><small>蜘蛛蛙</small></button>
             <button class="stage-toy toy-middle-left" type="button" data-stage-character="raccoon-frog" aria-label="查看绿衣浣熊的 3D 模型"><img decoding="async" src="/zaowu-island/assets/cast/raccoon-frog.webp" alt="绿衣浣熊"/><span class="toy-plinth"></span><small>绿衣浣熊</small></button>
             <button class="stage-toy toy-near-left" type="button" data-stage-character="titan-frog" aria-label="查看绿衣大佬的 3D 模型"><img decoding="async" src="/zaowu-island/assets/cast/titan-frog.webp" alt="绿衣大佬"/><span class="toy-plinth"></span><small>绿衣大佬</small></button>
+            </div>
             <button class="stage-toy toy-center" type="button" data-stage-character="yellow-frog" aria-label="查看原版奶蛙的 3D 模型"><canvas style="background-image:url(/zaowu-island/assets/naiwa-poster-ed5157a8506748dc.webp)" class="naiwa-video-canvas" id="naiwaOriginalCanvas" width="354" height="495" role="img" aria-label="奶蛙捧腹大笑的原视频动作"></canvas><video id="naiwaOriginalVideo" class="naiwa-video-fast" preload="none" muted playsinline hidden aria-hidden="true" data-fallback-src="/zaowu-island/assets/media-b991d4b19e58d03d.mp4" data-fast-src="/zaowu-island/assets/naiwa-original-alpha-a8466fc9f657af7b.webm"></video><span class="toy-plinth"></span><small>奶蛙 · 原始形态</small></button>
+            <div class="island-stage-wing island-stage-wing-right">
             <button class="stage-toy toy-near-right" type="button" data-stage-character="red-frog" aria-label="查看红衣奶蛙的 3D 模型"><img decoding="async" src="/zaowu-island/assets/cast/red-frog.webp" alt="红衣奶蛙"/><span class="toy-plinth"></span><small>红衣奶蛙</small></button>
-            <button class="stage-toy toy-far-right" type="button" data-stage-character="tree-frog" aria-label="查看圣诞树奶蛙的 3D 模型"><img decoding="async" src="/zaowu-island/assets/cast/tree-frog.webp" alt="圣诞树奶蛙"/><span class="toy-plinth"></span><small>圣诞树奶蛙</small></button>
+            <button class="stage-toy toy-middle-right" type="button" data-stage-character="tree-frog" aria-label="查看圣诞树奶蛙的 3D 模型"><img decoding="async" src="/zaowu-island/assets/cast/tree-frog.webp" alt="圣诞树奶蛙"/><span class="toy-plinth"></span><small>圣诞树奶蛙</small></button>
+          <button class="stage-toy toy-far-right" type="button" data-stage-character="gold-frog" aria-label="查看金焰奶蛙的 3D 模型"><img decoding="async" width="650" height="650" src="/zaowu-island/assets/image-30d52fe831beae6f.webp" alt="金焰奶蛙"><span class="toy-plinth"></span><small>金焰奶蛙</small></button>
+            </div>
           </div>
-          <div class="hero-stage-info"><span class="stage-bean">☻</span><strong id="heroStageName">枣物岛 · 首发造物</strong><span id="heroStageDesc">绿衣小队与奶蛙系列同台。点一个，看看它的每一面。</span><a href="#/create" class="stage-next">亲手魔改一只 ↗</a><button type="button" class="island-frog-sound" id="islandFrogSound" aria-pressed="false">♫ 播放奶蛙原声</button><input id="frogSoundUpload" type="file" accept="audio/*" hidden></div>
+          <div class="hero-stage-info"><span class="stage-bean">☻</span><strong id="heroStageName">枣物岛 · 首发造物</strong><span id="heroStageDesc">点开岛上的造物，转一圈看看它的每一面。</span><a href="#/create" class="stage-next">亲手魔改一只 ↗</a><button type="button" class="island-frog-sound" id="islandFrogSound" aria-pressed="false">♫ 播放奶蛙原声</button><input id="frogSoundUpload" type="file" accept="audio/*" hidden></div>
         </div>
       </div>
       <div class="hero-bottom-wave" aria-hidden="true"></div>
@@ -64,58 +72,57 @@
       <div class="character-grid" id="featuredGrid"></div>
       <div class="under-grid"><span>✦ 每一种灵感，都有上岛的机会</span><a href="#/create" class="text-link">我也想魔改一个 ↗</a></div>
     </section>
-    <section class="section creator-promo container"><div class="promo-copy"><span class="section-overline">02 / LET'S PLAY</span><h2>欢迎光临<br><span>造物改造所！</span></h2><p>不需要会建模，也不需要有魔法。把喜欢的角色放进来，选个新造型，再让想象力蹦出来！</p><a href="#/create" class="btn btn-brown">马上去改造 <span>↗</span></a><span class="doodle doodle-one">➰</span></div><div class="promo-process"><div class="process-card one"><span>01</span><i>♡</i><strong>挑个英雄</strong><small>放进你的童年灵感</small></div><span class="process-arrow">➜</span><div class="process-card two"><span>02</span><i>✦</i><strong>加点奶味</strong><small>选发型 / 服装 / 装备</small></div><span class="process-arrow">➜</span><div class="process-card three"><span>03</span><i>◈</i><strong>收藏好点子</strong><small>预览、保存、待生成</small></div></div></section>
+    <section class="section creator-promo container"><div class="promo-copy"><span class="section-overline">02 / LET'S PLAY</span><h2>欢迎光临<br><span>造物改造所！</span></h2><p>不需要会建模，也不需要有魔法。把喜欢的角色放进来，选个新造型，再让想象力蹦出来！</p><a href="#/create" class="btn btn-brown">马上去改造 <span>↗</span></a><span class="doodle doodle-one">➰</span></div><div class="promo-process"><div class="process-card one"><span>01</span><i>♡</i><strong>放入角色</strong><small>上传你想改造的主体</small></div><span class="process-arrow">➜</span><div class="process-card two"><span>02</span><i>✦</i><strong>加份灵感</strong><small>混搭造型图或写下想法</small></div><span class="process-arrow">➜</span><div class="process-card three"><span>03</span><i>◈</i><strong>造出新角色</strong><small>收藏二创图，转身去做 3D</small></div></div></section>
     <section class="section print-promo container"><div class="print-promo-image island-print-art"><img decoding="async" loading="lazy"  src="/zaowu-island/assets/cast/red-frog.webp" alt="红衣奶蛙潮玩"/><span class="print-seal">从屏幕<br>蹦出来！</span></div><div class="print-promo-copy"><span class="section-overline">03 / FROM PIXEL TO TOY</span><h2>角色真的能<br><em>走出屏幕？</em></h2><p>当然可以！我们希望用 AI 三维生成和 3D 打印，让喜欢的角色成为桌上那个陪你发呆的小家伙。</p><div class="print-chips"><span>◉ 3D模型</span><span>⬡ 可旋转预览</span><span>▣ 打印适配</span></div><a href="#/print" class="btn btn-white">看看3D打印工坊 →</a><small class="inline-disclaimer">3D 工坊可打开本地模型并旋转查看。</small></div></section>
-    <section class="section ending-banner container"><div class="ending-stars">✦ ✳ ✧</div><h2>今天，你想给谁<span>换个造型？</span></h2><p>你的脑洞，就是枣物岛的下一个新住民。</p><a href="#/create" class="btn btn-hot">现在就开始！ ↗</a></section>
+    <section class="section ending-banner container"><div class="ending-stars">✦ ✳ ✧</div><h2>脑洞有了，<span>现在就造！</span></h2><p>你的脑洞，就是枣物岛的下一个新住民。</p><a href="#/create" class="btn btn-hot">现在就开始！ ↗</a></section>
   </section>
 
   <section id="page-create" class="page inner-page" aria-label="造物改造所">
-    <div class="container page-top"><div><span class="section-overline">CREATE YOUR OWN / ✳</span><h1>造物<span class="ink-orange">改造所</span> <span class="bounce-emoji">✦</span></h1><p>欢迎来到脑洞现场！选个喜欢的角色，给它换个新造型。</p></div><div class="page-badge">灵感在这里<br>咕噜咕噜冒泡～</div></div>
+    <div class="container page-top"><div><span class="section-overline">CREATE YOUR OWN / ✳</span><h1>造物<span class="ink-orange">改造所</span> <span class="bounce-emoji">✦</span></h1><p>把喜欢的角色和新灵感放在一起，造个独一份的设计。</p></div><div class="page-badge">灵感在这里<br>咕噜咕噜冒泡～</div></div>
     <div class="container creator-layout">
       <aside class="creator-sidebar panel">
-        <div class="side-title"><span class="step-num">01</span><div><h3>先挑一位灵感角色</h3><p>选择首发角色，或者放入你的新灵感</p></div></div>
-        <div class="select-head"><span>首发系列 · 角色参考</span><span>6款</span></div>
-        <div id="creatorCharacters" class="creator-character-list"></div>
+        <div class="side-title"><span class="step-num">01</span><div><h3>放入你的角色</h3><p>原创 IP、宠物、插画，都能当主角。</p></div></div>
+        
         <div class="file-upload ux-upload" id="referenceDropzone">
  <input type="file" id="referenceUpload" accept="image/png,image/jpeg,image/webp" hidden>
- <div class="ux-upload-heading"><span aria-hidden="true">↑</span><div><strong>用你喜欢的图片，创造角色</strong><small>照片、插画都可以，主体清晰效果更好</small></div></div>
- <button type="button" class="btn btn-brown" id="referenceChoose">选择参考图片</button>
+ <div class="ux-upload-heading"><span aria-hidden="true">↑</span><div><strong>A · 角色主体</strong><small>选一张你想保留主体特征的图</small></div></div>
+ <button type="button" class="btn btn-brown" id="referenceChoose">选一张角色图</button>
  <p class="ux-upload-formats">JPG / PNG / WEBP · 最大 12MB<span>也可以把图片拖到这里</span></p>
  <div class="ux-upload-summary" id="referenceUploadSummary" hidden><img decoding="async" loading="lazy"  id="referenceUploadThumb" alt="已选择的参考图"><div><b id="referenceUploadName"></b><small>参考图已就绪，可继续调整设定</small></div><button type="button" id="removeReference" aria-label="移除当前参考图片">移除</button></div>
  <p class="ux-upload-status" id="referenceUploadStatus" role="status" aria-live="polite" hidden></p>
  <button type="button" class="ux-next" id="referenceNext" hidden>下一步：去生成角色二创图 ↓</button>
 </div>
 
-        <button type="button" class="demo-example-btn" id="useLuffyExample"><span aria-hidden="true">✦</span><span><b>没有图片？使用示例参考图</b><small>先载入参考图，再点击生成，不会自动消耗生成额度</small></span><span aria-hidden="true">→</span></button>
+        <div class="island-inspired"><div class="field-label"><b>B · 造型灵感</b><span class="hint">选填</span></div><p id="islandStyleName">配色、服装、第二个角色都可以。</p><div class="island-inspired-actions"><button type="button" class="btn btn-outline" id="islandStyleChoose">加一张灵感图</button><button type="button" class="small-plain" id="islandStyleRemove" hidden>移除</button></div><input type="file" id="islandStyleUpload" accept="image/png,image/jpeg,image/webp" hidden><p id="islandStyleStatus" role="status"></p><label for="islandPrompt">想怎么造？</label><textarea id="islandPrompt" rows="3" maxlength="400" placeholder="例如：保留猫的脸，给它穿一套复古太空服"></textarea></div><button type="button" class="demo-example-btn" id="useLuffyExample"><span aria-hidden="true">✦</span><span><b>看看小橘猫怎么变身</b><small>查看主体、灵感与二创结果</small></span><span aria-hidden="true">→</span></button>
         <div class="divider-line"></div>
         <div class="side-title"><span class="step-num">02</span><div><h3>给角色加点个性</h3><p>把灵感调成你最喜欢的口味</p></div></div>
-        <div class="editor-field"><div class="field-label"><label for="mixRange">造型融合度</label><b id="mixValue">70%</b></div><input type="range" id="mixRange" min="10" max="100" value="70" step="5" aria-label="造型融合度"/><div class="range-ends"><span>英雄味浓一点</span><span>新造型多一点</span></div></div>
+        <div class="editor-field"><div class="field-label"><label for="mixRange">造型融合度</label><b id="mixValue">70%</b></div><input type="range" id="mixRange" min="10" max="100" value="70" step="5" aria-label="造型融合度"/><div class="range-ends"><span>保留主体更多</span><span>新造型多一点</span></div></div>
         <div class="editor-field"><div class="field-label"><span>变身气质</span><span class="hint">单选</span></div><div class="chip-row" id="vibeChips"><button type="button" class="select-chip selected" data-value="软萌英雄">✳ 软萌英雄</button><button type="button" class="select-chip" data-value="热血战神">⚡ 热血战神</button><button type="button" class="select-chip" data-value="魔法少女">♡ 魔法少女</button><button type="button" class="select-chip" data-value="无厘头搞怪">☻ 无厘头搞怪</button></div></div>
         <div class="editor-field"><div class="field-label"><span>专属装备</span><span class="hint">单选</span></div><div class="chip-row" id="gearChips"><button type="button" class="select-chip selected" data-value="标志性装备">✦ 标志性装备</button><button type="button" class="select-chip" data-value="简约小配饰">◌ 简约小配饰</button><button type="button" class="select-chip" data-value="不需要装备">— 轻装上阵</button></div></div>
         <div class="editor-field"><div class="field-label"><label for="customName">给它起个名字</label><button class="small-plain" id="randomName" type="button">没灵感？摇一个 ↻</button></div><input id="customName" class="name-input" type="text" maxlength="22" value="" placeholder="例如：霹雳闪电猫" /></div>
       </aside>
       <div class="creator-main">
         <div class="preview-panel panel">
-          <div class="preview-title"><div><span class="tiny-orange">FROM IMAGINATION TO ZAOWU / ✦</span><h3>选一张参考图，创造你的角色</h3></div><span class="demo-tag" id="fusionStatus">首发融合示例 · 非实时生成</span></div>
-          <div class="fusion-flow" aria-label="融合步骤"><span class="flow-step current">① 上传角色</span><i>→</i><span class="flow-step">② AI融合出图</span><i>→</i><span class="flow-step">③ 3D模型</span></div>
+          <div class="preview-title"><div><span class="tiny-orange">FROM IMAGINATION TO ZAOWU / ✦</span><h3>两个灵感，造一个新角色</h3></div><span class="demo-tag" id="fusionStatus">等你放入第一张图</span></div>
+          <div class="fusion-flow" aria-label="融合步骤"><span class="flow-step current">① 放入灵感</span><i>→</i><span class="flow-step">② 生成二创图</span><i>→</i><span class="flow-step">③ 带去做 3D</span></div>
           <div class="fusion-compare">
-            <div class="fusion-card source-card"><div class="fusion-card-heading"><span>01 / REFERENCE</span><b>当前参考图</b></div><div class="fusion-card-image"><img decoding="async" loading="lazy"  id="fusionSourceImage" src="/zaowu-island/assets/cast/raccoon-frog.webp" alt="原始参考图"/><span class="fusion-corner" id="sourceBadge">基础奶蛙</span></div><p class="fusion-caption" id="sourceCaption">奶蛙原型：绿色大眼睛、圆滚滚身形</p></div>
+            <div class="fusion-card source-card"><div class="fusion-card-heading"><span>参考素材</span><b>用这些来造</b></div><div class="fusion-card-image"><div class="island-source-pair" id="islandSourcePair"><figure><img decoding="async" id="fusionSourceImage" alt="角色主体 A" hidden></figure><figure id="islandStyleFigure" hidden><img decoding="async" id="islandStylePreview" alt="造型灵感 B" hidden></figure></div><div class="fusion-empty" id="islandSourceEmpty"><span aria-hidden="true">◇</span><b>主角在等你选</b><small>添加 A，再加 B 或写下造型灵感</small></div><span class="fusion-corner" id="sourceBadge" hidden></span></div><p class="fusion-caption" id="sourceCaption"></p></div>
             <div class="fusion-arrow" aria-hidden="true">✳<small>变身</small></div>
-            <div class="fusion-card result-card"><div class="fusion-card-heading"><span>02 / THE FUSION</span><b>AI融合形象</b></div><div class="fusion-card-image result-image" id="fusionResultWrap"><img decoding="async" loading="lazy"  id="creatorPreviewImage" src="/zaowu-island/assets/cast/raccoon-frog.webp" alt="角色示例效果"/><div class="fusion-empty" id="fusionEmpty" hidden><span>✦</span><b>奶蛙正在等变身！</b><small>点击下方「AI融合生成图片」<br>新的奶蛙就会出现在这里</small></div><div class="fusion-loading" id="fusionLoading" hidden><span class="fusion-spinner">✳</span><b>奶蛙正在变身中...</b><small>正在保留奶蛙体型和英雄标志特征</small></div><span class="fusion-corner result-ribbon" id="resultBadge">已有融合概念图</span></div><p class="fusion-caption" id="previewCaption">绿衣浣熊 · 首发角色示例</p></div>
+            <div class="fusion-card result-card"><div class="fusion-card-heading"><span>二创结果</span><b>造出来的样子</b></div><div class="fusion-card-image result-image is-empty" id="fusionResultWrap"><img decoding="async" id="creatorPreviewImage" alt="二创结果" hidden><div class="fusion-empty" id="fusionEmpty"><span aria-hidden="true">✦</span><b>新造型会在这里出现</b><small>备好素材，再点「生成二创图」。</small></div><div class="fusion-loading" id="fusionLoading" role="status" hidden><b>正在准备开造</b><progress aria-label="二创图片正在生成"></progress><small>生成完成后会自动显示。</small></div><span class="fusion-corner result-ribbon" id="resultBadge" hidden></span></div><p class="fusion-caption" id="previewCaption"></p></div>
           </div>
-          <div class="preview-summary"><div><span>你的角色设定</span><h3 id="previewName">绿衣浣熊</h3><p id="previewDesc">帽子里探出一张毛茸茸的笑脸。</p></div><button type="button" class="random-button" id="randomLook" title="随机选个预设角色">↻<small>换一位</small></button></div>
-          <div class="fusion-actions"><button type="button" class="btn btn-hot btn-fill" id="generateFusion">✦ 生成我的角色二创图</button><label class="import-fusion" title="手动导入已经生成好的融合形象">＋ 导入已有融合图<input type="file" id="generatedImageUpload" accept="image/png,image/jpeg,image/webp" hidden /></label></div>
-          <p class="ux-generation-time" id="uxGenerationTime" hidden></p><p class="fusion-helper" id="fusionHelper" role="status" aria-live="polite" aria-atomic="true">首发角色显示预设概念图。上传新参考图后，需要连接AI图像服务才能实时生成；可先体验路飞融合案例。</p>
+          <div class="preview-summary"><div><span>你的角色设定</span><h3 id="previewName">我的二创角色</h3><p id="previewDesc">先选一张角色图，再说说你想怎么造。</p></div><button type="button" id="randomLook" hidden>换一位</button></div>
+          <div class="fusion-actions"><button type="button" class="btn btn-hot btn-fill" id="generateFusion" disabled>✦ 生成二创图</button><label class="import-fusion" title="手动导入已经生成好的融合形象">＋ 导入已有融合图<input type="file" id="generatedImageUpload" accept="image/png,image/jpeg,image/webp" hidden /></label></div>
+          <p class="ux-generation-time" id="uxGenerationTime" hidden></p><p class="fusion-helper" id="fusionHelper" role="status" aria-live="polite" aria-atomic="true">先添加角色图。灵感图和造型要求可以任选其一。</p>
           <div class="preview-actions"><button type="button" class="btn btn-soft" id="saveCreation">♡ 保存到我的收藏馆</button><button type="button" class="btn btn-outline" id="downloadFusion" disabled>↓ 下载融合图片</button><button type="button" class="btn btn-outline" id="generate3D">⬡ 用融合图片生成3D模型 ↗</button></div><div class="nj-result-actions"><p><b>喜欢这个角色？让故事继续。</b>预约制作实物，或带着作品加入枣友会。</p><div class="nj-buttons"><button type="button" class="btn btn-hot" data-nj-action="physical" id="njWantPhysical">⬡ 想做成实物</button><button type="button" class="btn btn-outline" data-nj-action="submit">投稿作品 ↗</button></div></div>
 <div class="lux-connect-row">
   <strong>AHOLO LUX3D</strong>
   <span class="lux-status" id="luxConnectionStatus" data-connected="false">待连接</span>
-  <small>G1 · 彩色 PBR · 30万面</small>
+  <small>生图和建模使用你的 Aholo 额度</small>
   <button type="button" class="lux-connect-button" id="luxConnect">连接 Aholo API</button>
 </div>
 
         </div>
-        <div class="generator-state" id="generatorState" role="status" aria-live="polite"><span class="generator-led"></span><div><b id="generatorTitle">融合图 → 彩色3D模型</b><p id="generatorText">连接 Aholo API 后，以当前融合图生成几何、颜色和材质，完成后在模型展示台对照查看。</p></div><span class="generator-spin" id="generatorSpin" hidden>✳</span></div><div class="creator-foot-panels"><div class="small-info-card"><span>✳</span><div><b>这份可爱是认真设计的</b><small>保留奶蛙大眼睛、小表情和圆滚滚轮廓</small></div></div><div class="small-info-card"><span>◈</span><div><b>下一步：3D魔法</b><small>通过 Lux3D 将参考图生成实际三维网格</small></div></div></div>
+        <div class="generator-state" id="generatorState" role="status" aria-live="polite"><span class="generator-led"></span><div><b id="generatorTitle">融合图 → 彩色3D模型</b><p id="generatorText">连接 Aholo API 后，以当前融合图生成几何、颜色和材质，完成后在模型展示台对照查看。</p></div><span class="generator-spin" id="generatorSpin" hidden>✳</span></div><div class="creator-foot-panels"><div class="small-info-card"><span>✳</span><div><b>这份可爱是认真设计的</b><small>指定要保留的特征，再加入你的新灵感</small></div></div><div class="small-info-card"><span>◈</span><div><b>下一步：3D魔法</b><small>通过 Lux3D 将参考图生成实际三维网格</small></div></div></div>
       </div>
     </div>
   </section>
@@ -150,13 +157,27 @@
    <div class="ws-stage panel">
     <div class="ws-stage-heading"><div><span class="ws-step-label">02 / 模型预览</span><h2>看看它的每一面。</h2></div><div class="ws-import-tools"><label class="btn btn-outline upload-model" role="button" tabindex="0">导入已有模型<input type="file" id="modelUpload" accept=".glb,.gltf,.obj,.fbx,.stl,.ply,.3mf,.dae,.3ds,.usdz,.bin,.jpg,.jpeg,.png,.webp,.mtl" multiple hidden></label></div></div>
     <div class="ws-view-shell">
-     <div class="model-view" id="modelView"><div class="model-empty ws-model-empty"><span class="ws-cube" aria-hidden="true">⬡</span><b>你的立体角色，会在这里出现。</b><small>在左边放入二创图片，再点击生成。<br>已有 GLB 等模型？也可以直接导入查看。</small></div></div>
+     <div class="model-view" id="modelView"><div class="model-empty ws-model-empty"><span class="ws-cube" aria-hidden="true">⬡</span><b>一张图，立起来。</b><small>选一张图开始建模，也可以导入已有模型。</small></div></div>
+     
+     <section class="island-model-progress" id="islandModelProgress" aria-label="建模进度" hidden>
+      <div class="island-model-progress-card">
+       <span class="island-model-progress-icon" aria-hidden="true">⬡</span>
+       <div class="island-model-progress-copy" role="status">
+        <span class="island-model-progress-step" id="islandModelStep"></span>
+        <strong id="islandModelProgressTitle"></strong>
+        <p id="islandModelProgressDetail"></p>
+       </div>
+       <progress id="islandModelMeter" max="4" value="0" aria-label="已完成的建模步骤"></progress>
+       <small id="islandModelElapsed" aria-hidden="true"></small>
+       <button type="button" class="btn btn-outline" id="islandModelContinue" hidden>继续查看任务</button>
+      </div>
+     </section>
      <div class="ws-preview-label" id="wsPreviewLabel">等待你的第一个立体角色</div>
     </div>
     <div class="ws-preview-recovery" id="wsPreviewRecovery" hidden><div><b>模型文件已完成，预览尚未载入。</b><p>重新载入只会查询已有任务，不会重新生成模型。</p></div><button type="button" class="btn btn-outline" id="wsReloadPreview">重新载入预览</button></div>
     <p class="model-status" id="modelStatus" role="status" aria-live="polite">还没有模型，先放入图片或导入已有模型。</p>
     <div class="ws-view-tools"><button type="button" class="model-view-tool" id="modelResetView">⟳ 重置视角</button><button type="button" class="model-view-tool" id="modelUpright" title="将横躺的模型旋转90度">↥ 竖起模型</button><button type="button" class="model-view-tool" id="modelFrontTurn" title="旋转模型朝向90度">↻ 调整朝向</button><button type="button" class="model-view-tool" id="modelRotateToggle" aria-pressed="false">↻ 自动旋转：关</button></div>
-    <div class="lux-task" id="luxTask" role="status" aria-live="polite" hidden><div class="lux-task-top"><div><strong id="luxTaskTitle">等待模型任务</strong><p id="luxTaskDetail"></p><small id="luxTaskId"></small></div><div class="lux-task-actions"><button type="button" id="luxResume" hidden>继续查询</button><a href="https://3d.aholo.cn/lux3d/home" target="_blank" rel="noopener noreferrer">Aholo Lux3D 工作台 ↗</a></div></div><ol class="lux-steps" id="luxSteps" aria-label="模型生成步骤"><li data-step="1">上传参考图</li><li data-step="2">生成彩色模型</li><li data-step="3">载入模型与材质</li></ol></div>
+    <div class="lux-task" id="luxTask" aria-label="任务详情" hidden><div class="lux-task-top"><div><strong id="luxTaskTitle">等待模型任务</strong><p id="luxTaskDetail"></p><small id="luxTaskId"></small></div><div class="lux-task-actions"><button type="button" id="luxResume" hidden>继续查询</button><a href="https://3d.aholo.cn/lux3d/home" target="_blank" rel="noopener noreferrer">Aholo Lux3D 工作台 ↗</a></div></div><ol class="lux-steps" id="luxSteps" aria-label="模型生成步骤"><li data-step="1">上传参考图</li><li data-step="2">生成彩色模型</li><li data-step="3">载入模型与材质</li></ol></div>
    </div>
    <div class="ws-export panel">
     <div class="ws-section-title"><span>03</span><div><h2>导出与后续制作</h2><p>先检查颜色、配件和背面，再选择用途</p></div></div>
@@ -195,10 +216,11 @@
 
 <section id="page-topic" class="page nj-page"><div class="container nf-topic-shell"><a href="#/community" class="nf-back">← 返回枣友会吧</a><div id="nfTopic"><p class="nf-loading">正在打开讨论…</p></div></div></section>
 <section id="page-profile" class="page nj-page">
-  <div class="container nf-profile-shell">
-    <span class="nj-eyebrow">MY ZAOWU ISLAND / 我的个人主页</span>
-    <div id="nfProfile"><p class="nf-loading">正在打开你的枣物岛…</p></div>
-    <section id="assetHistory" class="panel asset-history" aria-label="我的作品和模型" hidden>
+  <div class="container nf-profile-shell island-profile">
+    <span class="nj-eyebrow">我的造物间</span>
+    <div id="nfProfile"></div>
+    <section id="assetHistory" class="panel asset-history" aria-labelledby="islandArchiveTitle" hidden>
+      <header class="island-profile-section"><div><h2 id="islandArchiveTitle">我的作品和模型</h2><p>打开、备份和管理这台设备上的作品。</p></div></header>
       <p id="assetStatus" class="asset-status" role="status">正在读取创作记录…</p>
       <div id="assetItems" class="asset-items"></div>
       <button id="assetMore" type="button" class="btn btn-outline" hidden>查看更多记录</button>
@@ -207,9 +229,9 @@
   </div>
 </section>
 </main>
-<footer class="site-footer"><div class="container footer-grid"><div><div class="footer-logo">✳ 枣物岛 <small>ZAOWU ISLAND</small></div><p>让每个童年英雄，都有一点奶味。</p><span class="footer-hearts">♡ ✦ ☻ ✳</span></div><div class="footer-links"><a href="#/home">回到首页</a><a href="#/create">造物改造所</a><a href="#/explore">共创广场</a><a href="#/community">枣友会</a><a href="#/collaborate">校园合作</a><a href="#/collection">我的收藏</a><a href="#/profile">个人中心</a><a href="#/about">关于我们</a><a href="#/print">3D打印工坊</a></div><div class="footer-remark">MADE WITH EXTRA CUTENESS © 2026<br><span>AI 创作 × 社群共创 × 3D 实体制作</span></div></div></footer>
+<footer class="site-footer"><div class="container footer-grid"><div><div class="footer-logo">✳ 枣物岛 <small>ZAOWU ISLAND</small></div><p>大枣大造，脑洞成真。</p><span class="footer-hearts">♡ ✦ ☻ ✳</span></div><div class="footer-links"><a href="#/home">回到首页</a><a href="#/create">造物改造所</a><a href="#/explore">共创广场</a><a href="#/community">枣友会</a><a href="#/collaborate">校园合作</a><a href="#/collection">我的收藏</a><a href="#/profile">个人中心</a><a href="#/about">关于我们</a><a href="#/print">3D打印工坊</a></div><div class="footer-remark">MADE WITH EXTRA CUTENESS © 2026<br><span>AI 创作 × 社群共创 × 3D 实体制作</span></div></div></footer>
 <div id="toast" role="status" aria-live="polite" class="toast"></div>
 <div id="dialogBackdrop" class="dialog-backdrop" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button id="dialogClose" class="dialog-close" type="button" aria-label="关闭">×</button><div id="dialogContent" class="dialog-scroll"></div></div></div>
 
-<script src="/zaowu-island/assets/island-preview.js?v=zaowu-island-6" defer></script><script src="/zaowu-island/assets/app-1a5a72b1aa1c157e.mjs?v=zaowu-island-6" defer></script></body>
+<script src="/zaowu-island/assets/island-preview.js?v=zaowu-island-7" defer></script><script src="/zaowu-island/assets/app-1a5a72b1aa1c157e.mjs?v=zaowu-island-7" defer></script></body>
 </html>

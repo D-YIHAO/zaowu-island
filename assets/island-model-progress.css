@@ -1,0 +1,99 @@
+.ws-view-shell .island-model-progress {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  padding: 34px 16px 18px;
+  background: radial-gradient(ellipse, #fff7e8, #faecd7);
+}
+
+.island-model-progress[hidden],
+.island-model-progress [hidden] {
+  display: none !important;
+}
+
+.island-model-progress-card {
+  width: min(100%, 385px);
+  padding: clamp(17px, 3vw, 25px);
+  color: #5c3828;
+  background: #fffaf0;
+  border: 1px solid #edc9a4;
+  border-radius: 20px;
+  box-shadow: 0 15px 42px #9a623317;
+  text-align: left;
+}
+
+.island-model-progress-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  margin-bottom: 9px;
+  border-radius: 13px;
+  background: #ffedb6;
+  color: #975611;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.island-model-progress-step,
+.island-model-progress small {
+  display: block;
+  color: #815944;
+  font-size: 12px;
+}
+
+.island-model-progress strong {
+  display: block;
+  margin-top: 3px;
+  font-size: clamp(16px, 2.2vw, 20px);
+}
+
+.island-model-progress p {
+  margin: 6px 0 11px;
+  color: #795745;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.island-model-progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  color: #db5e37;
+  background: #f0dfca;
+}
+
+.island-model-progress progress::-webkit-progress-bar {
+  background: #f0dfca;
+}
+
+.island-model-progress progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #e69131, #e35b3e);
+  border-radius: 999px;
+  transition: width 220ms ease-out;
+}
+
+.island-model-progress progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #e69131, #e35b3e);
+  border-radius: 999px;
+}
+
+.island-model-progress button {
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .ws-view-shell .island-model-progress { padding-inline: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-model-progress progress::-webkit-progress-value { transition: none; }
+}

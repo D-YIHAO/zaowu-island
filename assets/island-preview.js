@@ -6,7 +6,7 @@
   const modelMessage = "暂时连不上 Aholo。你可以稍后重试，或直接导入本地模型。";
   const local = location.hostname === "127.0.0.1";
   const hosted = location.origin === "https://d-yihao.github.io";
-  const publicAPI = "https://6b0986fdb4358f0b3e860637--zaowu-island-api.netlify.app/api/lux3d/";
+  const publicAPI = "https://zaowu-island-api.netlify.app/api/lux3d/";
   const modelAPI = local ? location.origin + "/api/lux3d/" : publicAPI;
   const browserKey = "zaowu-lux3d-session-v1";
   let session = "";
@@ -95,6 +95,16 @@
     }
   }
 
+  async function fusionDownload(asset) {
+    const response = await request(modelAPI + "image-result?asset=" + encodeURIComponent(asset), {
+      headers: { "x-island-csrf": session },
+      credentials: "omit",
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("图片已经画好，点继续即可重试载入。");
+    return response.blob();
+  }
+
   function bindModelDownload(element, url, name) {
     element.onclick = url.startsWith(modelAPI) ? async event => {
       event.preventDefault();
@@ -117,7 +127,7 @@
     } : null;
   }
 
-  window.IslandPreview = Object.freeze({ imageMessage, modelMessage, luxRequest, startModel, bindModelDownload });
+  window.IslandPreview = Object.freeze({ imageMessage, modelMessage, luxRequest, startModel, bindModelDownload, fusionDownload });
   window.fetch = function (input, options) {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
     if ((hosted || local) && url.href.startsWith(modelAPI + "model?")) {

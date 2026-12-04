@@ -96,9 +96,10 @@ function openCharacterModal(c) {
   if (!c) return;
   openModal('<span class="dialog-tag">岛上造物 · ' + safeText(c.theme) + '</span><h2 id="dialogTitle">' + safeText(c.name) + '</h2><div class="island-model-preview" id="islandCastModel"><img decoding="async" src="' + c.image + '" alt="' + safeText(c.name) + '"><p role="status">正在加载 3D 模型…</p><button type="button" class="btn btn-soft" aria-label="重置模型视角" hidden>↻ 重置视角</button></div><p>' + safeText(c.detail) + '</p><div class="dialog-actions"><button class="btn btn-hot" id="modalCreate">用这个角色去改造 ↗</button><button class="btn btn-outline" id="modalSave">♡ 加入收藏</button></div>');
   $("#modalCreate").onclick = () => { selectCharacter(c.id); closeModal(); location.hash = "#/create"; };
+  if (c.id === "gold-frog") $("#modalCreate").remove();
   $("#modalSave").onclick = () => { savePreset(c); closeModal(); };
   const viewer = $("#islandCastModel");
-  import("/zaowu-island/assets/island-cast-viewer.mjs?v=zaowu-island-6")
+  import("/zaowu-island/assets/island-cast-viewer.mjs?v=zaowu-island-7")
     .then(({ mountCastModel }) => {
       if (viewer.isConnected && !$("#dialogBackdrop").hidden) return mountCastModel(viewer, c.model);
     })
@@ -107,11 +108,9 @@ function openCharacterModal(c) {
     });
 }
 
-function renderCreatorOptions() {
-  $("#creatorCharacters").innerHTML = CHARACTERS.map((c) => `<button type="button" title="${safeText(c.short)}" class="creator-character ${selected?.id === c.id && !customUpload ? "selected" : ""}" data-choose="${c.id}"><img decoding="async" loading="lazy"  src="${c.reference || c.image}" alt="${safeText(c.short)}"><small>${safeText(c.type)}</small></button>`).join(""), $$("[data-choose]").forEach((el) => el.addEventListener("click", () => selectCharacter(el.dataset.choose)));
-}
+
 function selectCharacter(id) {
-  selected = charById(id) || CHARACTERS[0], customUpload = null, fusionImage = null, fusionKind = "none", $(".file-upload").classList.remove("selected"), $("#referenceUpload").value = "", $("#generatedImageUpload").value = "", $("#customName").value = "", $("#customName").placeholder = selected.name, renderCreatorOptions(), updatePreview();
+  islandPickedSubject = Boolean(id && charById(id)), selected = charById(id) || CHARACTERS[0], islandInspiration = null, $("#islandPrompt").value = "", customUpload = null, fusionImage = null, fusionKind = "none", $(".file-upload").classList.remove("selected"), $("#referenceUpload").value = "", $("#generatedImageUpload").value = "", $("#customName").value = "", $("#customName").placeholder = selected.name, updatePreview();
 }
 function invalidateFusion() {
   updatePreview();
@@ -119,153 +118,330 @@ function invalidateFusion() {
 function showFusionResult(src, kind) {
   fusionImage = src, fusionKind = kind, updatePreview();
 }
-function updatePreview() {
-  const name = $("#customName").value.trim() || (customUpload ? "未命名角色" : selected.name), hasResult = !!(fusionImage || !customUpload && selected), result = fusionImage || (customUpload ? null : selected.image), src = customUpload?.data || "/zaowu-island/assets/image-1af72016eee340d0.webp", sourceImg = $("#fusionSourceImage"), referenceSrc = customUpload?.data || selected?.reference || src;
-  sourceImg.getAttribute("src") !== referenceSrc && (sourceImg.src = referenceSrc), $("#fusionSourceImage").alt = customUpload ? "用户上传的参考图" : "角色示例参考图", $("#sourceBadge").textContent = customUpload ? "你的参考图" : "示例参考图", $("#sourceCaption").textContent = customUpload ? `参考：${customUpload.name}` : "角色系列 · 示例参考图";
-  const resultImg = $("#creatorPreviewImage");
-  result && resultImg.getAttribute("src") !== result && (resultImg.src = result), resultImg.hidden = !hasResult, $("#fusionEmpty").hidden = hasResult || fusionBusy, $("#fusionLoading").hidden = !fusionBusy, $("#resultBadge").hidden = !hasResult || fusionBusy, $("#resultBadge").textContent = fusionKind === "ai" ? "✦ AI实时生成" : fusionKind === "demo" ? "✦ AI融合示例" : fusionKind === "imported" ? "✦ 已导入融合图" : "✳ 预设融合图", $("#fusionStatus").textContent = fusionBusy ? "AI正在生成新形象…" : fusionKind === "ai" ? "实时AI融合 · 已生成" : fusionKind === "demo" ? "示例融合图 · 提前生成" : fusionKind === "imported" ? "外部融合图 · 已导入" : customUpload ? "等待生成 · 仅为原始参考图" : "首发融合图 · 预设示例", $("#previewCaption").textContent = fusionKind === "ai" ? "这张图片由AI根据你的参考图和奶蛙原型新生成" : fusionKind === "demo" ? "已制作的二创案例 · 预设示例" : fusionKind === "imported" ? "你导入的融合成品图" : customUpload ? "还没有融合图 · 左侧只是你的参考图片" : `${selected.short} · 已制作的融合概念图`, $("#previewName").textContent = name, $("#previewDesc").textContent = customUpload ? `参考图「${customUpload.name}」已载入。造型融合度 ${mix}% · ${vibe} · ${gear}。${fusionKind === "none" ? "请点击「AI融合生成图片」生成一个新形象。" : "融合图片已就位，可以保存、下载或继续去生成3D模型。"}` : `${selected.desc} 当前参数：造型融合度 ${mix}% · ${vibe} · ${gear}（预设图不随参数实时变化）。`, $("#mixValue").textContent = mix + "%", $("#fusionHelper").textContent = fusionBusy ? "AI生成中，实际调用时间由图像服务决定。" : fusionKind === "ai" ? "已生成新奶蛙图片！可以下载PNG图片或保存在收藏馆。下一步可在 3D 工坊生成模型。" : fusionKind === "demo" ? "可以下载当前案例，也可以调整设定，再生成一个新的二创形象。" : fusionKind === "imported" ? "已导入你准备好的融合图片，网站没有将此图冒充为实时AI生成。" : customUpload ? "图片上传成功。点击「AI融合生成图片」，会按照你的参考图和奶蛙设定生成新的二创形象。" : "当前展示的是已经完成的概念图。想亲手体验出图流程？上传参考图，或点击左侧「先玩一下」。", $("#generateFusion").disabled = fusionBusy, $("#generateFusion").textContent = fusionBusy ? "✳ 正在生成中..." : "✦ 生成我的角色二创图", $("#downloadFusion").disabled = !hasResult || fusionBusy, $("#saveCreation").textContent = customUpload && !hasResult ? "♡ 保存设计草案" : "♡ 保存融合图到收藏馆", $("#fusionResultWrap").classList.toggle("is-empty", !hasResult);
-}
-function useLuffyExample() { selectCharacter("raccoon-frog"); toast("绿衣浣熊示例已载入。"); }
+
 async function toDataURI(blob) {
   return await new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(r.result), r.onerror = () => reject(new Error("图片无法读取")), r.readAsDataURL(blob);
   });
 }
-const FUSION_MASCOT_IMAGE = "/zaowu-island/assets/image-1af72016eee340d0.webp";
+
+let islandPickedSubject = false;
+let islandInspiration = null;
+let islandReferenceBusy = false;
+let islandPendingImage = null;
+const islandFusionKey = "zaowu-fusion-task-v1";
+const islandSample = {
+  subject: "/zaowu-island/assets/sleepy-cat.webp",
+  style: "/zaowu-island/assets/signal-robot.webp",
+  result: "/zaowu-island/assets/orbit-cat.webp"
+};
+
+function islandSubject() {
+  return customUpload?.data || (islandPickedSubject ? selected.image : null);
+}
+
+function islandReferencePreview(element, src) {
+  element.hidden = !src;
+  if (src && element.getAttribute("src") !== src) element.src = src;
+  if (!src) element.removeAttribute("src");
+}
+
+function updatePreview() {
+  const src = islandSubject();
+  const style = islandInspiration?.data;
+  const result = fusionImage;
+  const hasResult = Boolean(result);
+  islandReferencePreview($("#fusionSourceImage"), src);
+  islandReferencePreview($("#islandStylePreview"), style);
+  islandReferencePreview($("#creatorPreviewImage"), result);
+  $("#islandSourceEmpty").hidden = Boolean(src);
+  $("#islandStyleFigure").hidden = !style;
+  $("#islandSourcePair").classList.toggle("has-style", Boolean(style));
+  $("#sourceBadge").textContent = style ? "主体 A + 灵感 B" : "主体 A";
+  $("#sourceBadge").hidden = !src;
+  $("#sourceCaption").textContent = !src ? "照片、插画、原创 IP 都能开造。" : style ? "主体 A ＋ 造型灵感 B" : "已备好主体，可以加张灵感图或写下想法。";
+  $("#fusionEmpty").hidden = hasResult || fusionBusy;
+  $("#fusionLoading").hidden = !fusionBusy;
+  $("#fusionResultWrap").classList.toggle("is-empty", !hasResult);
+  $("#creatorPreviewImage").hidden = !hasResult || fusionBusy;
+  $("#resultBadge").hidden = !hasResult || fusionBusy;
+  $("#resultBadge").textContent = fusionKind === "demo" ? "流程示例" : fusionKind === "imported" ? "已导入" : "二创完成";
+  $("#previewCaption").textContent = fusionKind === "demo" ? "示例结果 · 太空猫玩偶" : hasResult ? "可以下载、收藏，或带它去做 3D。" : "结果会留在这里，方便和原素材对照。";
+  $("#previewName").textContent = $("#customName").value.trim() || (customUpload ? "我的二创角色" : islandPickedSubject ? selected.name : "我的二创角色");
+  $("#previewDesc").textContent = fusionKind === "demo" ? "把小橘猫的脸和机器人的头盔融合成一只太空猫。试试换成你自己的图。" : hasResult ? "这个造型满意了？带它去 3D 工坊看看背面。" : "告诉我们要保留什么、想加入什么，新造型更贴近你的脑洞。";
+  $("#mixValue").textContent = mix + "%";
+}
+
+function useLuffyExample() {
+  if (fusionBusy || islandReferenceBusy || uxUploadBusy) return;
+  selectCharacter(null);
+  customUpload = { name: "小橘猫 · 示例", data: islandSample.subject };
+  islandInspiration = { name: "机器人 · 示例", data: islandSample.style };
+  $("#islandPrompt").value = "保留橘猫的脸和耳朵，加入机器人的头盔和太空服。";
+  $("#customName").value = "太空猫";
+  showFusionResult(islandSample.result, "demo");
+}
+
 function fusionDimensions() {
   return ($("#fusionDimensions")?.value || "1024x1536").split("x").map(Number);
 }
-async function fusionFitOutput(source, dimensions) {
-  const image = await new Promise((resolve, reject) => {
-    const i = new Image();
-    i.onload = () => resolve(i), i.onerror = () => reject(Error("生成图片无法读取")), i.src = source;
-  }), [w, h] = dimensions, canvas = document.createElement("canvas");
-  canvas.width = w, canvas.height = h;
-  const c = canvas.getContext("2d");
-  c.fillStyle = "#fff9ef", c.fillRect(0, 0, w, h);
-  const ratio = Math.min(w / image.width, h / image.height);
-  return c.drawImage(image, (w - image.width * ratio) / 2, (h - image.height * ratio) / 2, image.width * ratio, image.height * ratio), canvas.toDataURL("image/jpeg", 0.94);
-}
-const FUSION_JOB_STORAGE = "naiwa-aholo-image-job-v1";
+
 function fusionPendingJob() {
   try {
-    const job = JSON.parse(sessionStorage.getItem(FUSION_JOB_STORAGE) || "null");
-    if (job?.jobId && Date.now() - job.createdAt < 4800 * 1e3) return job;
-    sessionStorage.removeItem(FUSION_JOB_STORAGE);
-  } catch {
-  }
+    const job = JSON.parse(sessionStorage.getItem(islandFusionKey) || "null");
+    if (job?.taskid && Date.now() - job.createdAt < 12 * 60 * 60 * 1000) return job;
+    sessionStorage.removeItem(islandFusionKey);
+  } catch {}
   return null;
 }
+
 function fusionRemember(job) {
   try {
-    job ? sessionStorage.setItem(FUSION_JOB_STORAGE, JSON.stringify(job)) : sessionStorage.removeItem(FUSION_JOB_STORAGE);
-  } catch {
-  }
+    if (job) sessionStorage.setItem(islandFusionKey, JSON.stringify(job));
+    else sessionStorage.removeItem(islandFusionKey);
+  } catch {}
 }
-async function fusionRequest(path, body) {
-  const response = await fetch("/api/lux3d/" + path, { method: body === void 0 ? "GET" : "POST", headers: body === void 0 ? {} : { "Content-Type": "application/json", "x-naiwa-csrf": luxConfig.csrf }, ...body === void 0 ? {} : { body: JSON.stringify(body) }, credentials: "same-origin", cache: "no-store" }), data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = Error(data.error || "Aholo 生图服务暂时不可用，请稍后重试");
-    throw error.code = data.code, error;
-  }
-  return data;
-}
-async function fusionReferences(reference, dimensions) {
-  const load = (source) => new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image), image.onerror = () => reject(Error("参考图无法读取，请重新上传")), image.src = source;
-  }), [hero, mascot] = await Promise.all([load(reference), load(FUSION_MASCOT_IMAGE)]), canvas = document.createElement("canvas");
-  canvas.width = 1440, canvas.height = 1024;
-  const context = canvas.getContext("2d");
-  context.fillStyle = "#ffffff", context.fillRect(0, 0, 1440, 1024), context.fillStyle = "#5a3c2f", context.font = "24px sans-serif", context.textAlign = "center", context.fillText("LEFT: HERO REFERENCE", 360, 44), context.fillText("RIGHT: NAIWA MASCOT", 1080, 44);
-  function fit(image, x) {
-    const scale = Math.min(660 / image.naturalWidth, 920 / image.naturalHeight), w = image.naturalWidth * scale, h = image.naturalHeight * scale;
-    context.drawImage(image, x + (720 - w) / 2, 70 + (930 - h) / 2, w, h);
-  }
-  return fit(hero, 0), fit(mascot, 720), context.fillStyle = "#fff", context.fillRect(0, 980, 1440, 44), context.fillStyle = "#543327", context.font = "20px sans-serif", context.fillText("OUTPUT: " + dimensions.join(" x ") + " pixels. Full body and all accessories within frame.", 720, 1012), canvas.toDataURL("image/jpeg", 0.92);
-}
-async function generateFusion() {
-  if (fusionBusy) return;
-  if (window.IslandPreview) {
-    if (!customUpload) {
-      showFusionResult(selected.image, "demo");
-      toast("已显示预设二创图。");
-    } else {
-      toast(IslandPreview.imageMessage);
-    }
-    return;
-  }
 
+async function fusionReferences(subject, style) {
+  const images = await Promise.all([subject, style].filter(Boolean).map(async src => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return image;
+  }));
+  const width = images.length === 2 ? 1280 : 960;
+  const height = 880;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  const column = width / images.length;
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, width, height);
+  images.forEach((image, index) => {
+    const scale = Math.min((column - 32) / image.naturalWidth, (height - 76) / image.naturalHeight, 2);
+    const w = image.naturalWidth * scale;
+    const h = image.naturalHeight * scale;
+    context.fillStyle = "#412826";
+    context.font = "bold 24px sans-serif";
+    context.textAlign = "center";
+    context.fillText(index === 0 ? "A · MAIN CHARACTER" : "B · STYLE INSPIRATION", column * (index + 0.5), 34);
+    context.drawImage(image, column * index + (column - w) / 2, 52 + (height - 64 - h) / 2, w, h);
+  });
+  return canvas.toDataURL("image/jpeg", 0.86);
+}
+
+function islandFusionPrompt(hasStyle) {
+  const instructions = $("#islandPrompt").value.trim();
+  return [
+    "请设计一位新的潮玩角色。以参考板 A 的主体为基础，保留它可辨识的轮廓与关键特征。",
+    hasStyle ? "从参考板 B 提取服饰、配色、材质或配件，融合进 A，做成同一个角色。" : "按下面的创作设定为 A 设计新的造型。",
+    "融合度 " + mix + "%，气质：" + vibe + "，装备：" + gear + "。",
+    instructions ? "创作要求：" + instructions : "",
+    "只生成一张完整的单角色全身图，背景干净、四周留白、无文字、无分栏、无裁切，适合后续 3D 建模。"
+  ].filter(Boolean).join("\n");
+}
+
+function islandImageProgress(title, detail) {
+  $("#fusionLoading b").textContent = title;
+  $("#fusionLoading small").textContent = detail;
+  $("#fusionStatus").textContent = title;
+}
+
+async function generateFusion() {
+  if (fusionBusy || uxUploadBusy || islandReferenceBusy) return;
   let job = fusionPendingJob();
-  const reference = customUpload?.data || selected?.reference || selected?.image;
-  if (!reference && !job) {
-    toast("先上传或选择你喜欢的角色参考图");
-    return;
-  }
-  const settings = { mix, vibe, gear }, outputDimensions = fusionDimensions(), settingsKey = uxSettings(outputDimensions);
+  const subject = islandSubject();
+  if (!subject && !job) return;
   let failure = "";
-  fusionBusy = true, updatePreview();
-  const controls = $$("#page-create input,#page-create select,#page-create .select-chip,#page-create .creator-character,#useLuffyExample,#randomLook,#randomName");
-  controls.forEach((element) => element.disabled = true);
-  function progress(message) {
-    $("#fusionLoading small").textContent = message, $("#fusionHelper").textContent = message, $("#fusionHelper").dataset.error = "false";
+  fusionBusy = true;
+  $("#fusionHelper").dataset.error = "false";
+  islandImageProgress("正在准备开造", "连接 Aholo，确认创作素材。");
+  updatePreview();
+  if (!$("#fusionResultWrap").checkVisibility?.() || $("#fusionResultWrap").getBoundingClientRect().bottom < 96) {
+    $("#fusionResultWrap").scrollIntoView({ block: "center" });
   }
   try {
-    await window.NaiwaAccount.ready;
-    const owner = assetOwner(), payerEpoch = window.NaiwaPersonalAPI?.epoch, sameConnection = () => owner === assetOwner() && payerEpoch === window.NaiwaPersonalAPI?.epoch;
-    job?.owner && job.owner !== owner && (fusionRemember(null), job = null);
-    const name = $("#customName").value.trim() || (customUpload ? "我的专属角色" : selected?.name) || "我的二创";
-    if (luxConfig = await fusionRequest("config"), !luxConfig.imageReady || luxConfig.personalOnly !== true) throw await window.NaiwaPersonalAPI?.open(), Error("请先连接你自己的 Aholo API，再点击生成。");
-    if (!job) {
-      if (!reference) throw Error("先上传或选择你喜欢的角色参考图");
-      progress("正在准备角色参考图和奶蛙原型…");
-      const image = await fusionReferences(reference, outputDimensions), uploaded = await fusionRequest("image-upload", { image });
-      if (!sameConnection()) throw Error("账号或 API 已切换，请重新开始生成。");
-      progress("正在提交 Aholo 生图任务…"), job = { ...await fusionRequest("create-image", { uploadId: uploaded.uploadId, ...settings }), dimensions: outputDimensions, settingsKey, createdAt: Date.now() };
+    const connection = await luxRefreshConfig();
+    if (!connection.csrf || !connection.imageSupported) throw Error("暂时连不上生图服务，请稍后继续。");
+    if (!connection.ready) {
+      await luxOpenConnection();
+      throw Error("连接 Aholo 后，点「生成二创图」开始绘制。");
     }
-    if (!sameConnection()) throw Error("账号或 API 已切换，本次查询已停止。");
-    job = { ...job, archiveId: job.archiveId || crypto.randomUUID(), name: job.name || name, owner }, fusionRemember(job);
+    if (!job) {
+      const style = islandInspiration?.data;
+      const prompt = islandFusionPrompt(Boolean(style));
+      if (islandPendingImage?.subject !== subject || islandPendingImage?.style !== style || islandPendingImage?.prompt !== prompt) {
+        islandPendingImage = { subject, style, prompt, requestId: crypto.randomUUID(), upload: null };
+      }
+      const submission = islandPendingImage;
+      islandImageProgress("正在递交灵感", "图片会在本机合成一张参考板，再上传。");
+      submission.upload ||= await luxAPI("upload", { image: await fusionReferences(subject, style) });
+      const created = await luxAPI("create-image", {
+        uploadId: submission.upload.uploadId, requestId: submission.requestId, prompt
+      });
+      job = {
+        taskid: created.taskid, archiveId: submission.requestId, createdAt: Date.now(),
+        name: $("#customName").value.trim() || "我的二创角色", owner: assetOwner()
+      };
+      fusionRemember(job);
+      islandPendingImage = null;
+    }
     const started = Date.now();
-    let errors = 0;
-    for (; ; ) {
-      if (!sameConnection()) throw Error("账号或 API 已切换，本次查询已停止。");
-      progress("Aholo 正在绘制你的专属奶蛙，请稍候…");
+    let failures = 0;
+    while (true) {
       let result;
       try {
-        result = await fusionRequest("image-status?job=" + encodeURIComponent(job.jobId)), errors = 0;
+        result = await luxAPI("image-status?taskid=" + encodeURIComponent(job.taskid));
+        failures = 0;
       } catch (error) {
-        if (["SESSION_EXPIRED", "IMAGE_NOT_CONFIGURED", "KEY_INVALID"].includes(error.code)) throw error.code === "SESSION_EXPIRED" && fusionRemember(null), error;
-        if (++errors >= 3) throw Error("查询暂时中断，点击生成可继续查看这次任务");
-        await new Promise((resolve) => setTimeout(resolve, 2500));
+        if (["SESSION_EXPIRED", "KEY_INVALID", "KEY_REQUIRED"].includes(error.code) || ++failures >= 3) throw error;
+        islandImageProgress("正在恢复查询", "这次任务已提交，不会重新生成。");
+        await new Promise(resolve => setTimeout(resolve, 2500));
         continue;
       }
-      if ([4, 6].includes(result.status)) throw fusionRemember(null), Error(result.error || "这次生成未完成，请稍后重试");
       if (result.status === 3) {
-        if (!sameConnection()) throw Error("账号或 API 已切换，本次查询已停止。");
-        progress("图片已生成，正在载入…");
-        const response = await fetch(result.image, { credentials: "same-origin", cache: "no-store" });
-        if (!response.ok) throw Error("图片载入暂时中断，点击生成可重新查看");
-        const dimensions = job.dimensions || outputDimensions, generated = await fusionFitOutput(await toDataURI(await response.blob()), dimensions);
-        let archived = true;
-        try {
-          await assetSaveImage(generated, job, owner);
-        } catch {
-          archived = false;
+        islandImageProgress("作品出炉啦", "正在把二创图装进预览。");
+        const image = await toDataURI(await IslandPreview.fusionDownload(result.asset));
+        fusionRemember(null);
+        fusionBusy = false;
+        $("#customName").value = job.name;
+        showFusionResult(image, "ai");
+        if (job.owner === assetOwner()) {
+          await assetSaveImage(image, job, job.owner).catch(() => {});
         }
-        if (!sameConnection()) break;
-        fusionRemember(null), fusionBusy = false, showFusionResult(generated, "ai", job.settingsKey || uxSettings(dimensions)), archived ? toast("二创图已自动保存到个人主页的创作记录。") : (failure = "图片已生成。当前浏览器未能保存创作记录，请先下载备份。", toast(failure));
         break;
       }
-      if (Date.now() - started > 720 * 1e3) throw Error("Aholo 仍在生成中，稍后点击生成可继续查看，无需重复提交");
-      await new Promise((resolve) => setTimeout(resolve, 1e4));
+      if ([4, 6].includes(result.status)) {
+        fusionRemember(null);
+        throw Error("这次没出图。调整参考素材后可以再试。");
+      }
+      if (Date.now() - started > 10 * 60 * 1000) throw Error("任务还在跑，稍后点「继续查看二创图」即可。");
+      islandImageProgress(result.status === 0 ? "已排队，等轮到这张图" : "二创正在成形",
+        result.status === 0 ? "Aholo 已收到任务，排到后会自动开始。" : "出图后会自动显示，等它上岛就好。");
+      await new Promise(resolve => setTimeout(resolve, 10000));
     }
   } catch (error) {
-    failure = error.message || "生成未完成，请稍后重试", toast(failure);
+    if (error.code === "UPLOAD_EXPIRED" && islandPendingImage) islandPendingImage.upload = null;
+    if (["KEY_INVALID", "INSUFFICIENT_CREDITS", "KEY_REQUIRED"].includes(error.code)) islandPendingImage = null;
+    failure = error.message || "这一张还没画成，请稍后再试。";
   } finally {
-    fusionBusy = false, controls.forEach((element) => element.disabled = false), $("#fusionHelper").dataset.error = String(!!failure), updatePreview(), failure && ($("#fusionHelper").textContent = failure), typeof uxSync == "function" && uxSync();
+    fusionBusy = false;
+    updatePreview();
+    if (failure) {
+      $("#fusionHelper").dataset.error = "true";
+      $("#fusionHelper").textContent = failure;
+      $("#fusionStatus").textContent = fusionPendingJob() ? "任务已保留" : "可继续重试";
+    }
   }
 }
+
+function islandSyncCreator() {
+  if (!uxReady) return;
+  const subject = islandSubject();
+  const busy = fusionBusy;
+  const pending = fusionPendingJob();
+  const locked = busy || Boolean(pending);
+  const result = Boolean(fusionImage);
+  const hasStyle = Boolean(islandInspiration);
+  const helper = $("#fusionHelper");
+  $("#referenceChoose").disabled = locked || uxUploadBusy;
+  $("#referenceChoose").textContent = uxUploadBusy ? "正在读取图片…" : subject ? "更换角色图" : "选一张角色图";
+  $("#referenceDropzone").setAttribute("aria-busy", String(uxUploadBusy));
+  $("#referenceDropzone").classList.toggle("selected", Boolean(subject));
+  $("#referenceUploadSummary").hidden = !customUpload;
+  $("#referenceNext").hidden = true;
+  $("#removeReference").disabled = locked || uxUploadBusy;
+  if (customUpload) {
+    $("#referenceUploadThumb").src = customUpload.data;
+    $("#referenceUploadName").textContent = customUpload.name;
+  }
+  $("#islandStyleName").textContent = islandInspiration?.name || "配色、服装、第二个角色都可以。";
+  $("#islandStyleRemove").hidden = !hasStyle;
+  for (const el of $$("#page-create input,#page-create select,#page-create textarea,#page-create .select-chip,#useLuffyExample,#randomName,#referencePaste,#islandStyleChoose,#islandStyleRemove")) {
+    if (el.id !== "generatedImageUpload") el.disabled = locked || islandReferenceBusy;
+  }
+  $("#generatedImageUpload").disabled = busy;
+  $("#generateFusion").setAttribute("aria-busy", String(busy));
+  $("#fusionResultWrap").setAttribute("aria-busy", String(busy));
+  $("#generateFusion").disabled = busy || uxUploadBusy || islandReferenceBusy || !subject && !pending;
+  $("#generateFusion").textContent = busy ? "正在开造…" : pending ? "继续查看二创图" : fusionKind === "ai" ? "再造一张二创图" : "✦ 生成二创图";
+  for (const el of [$("#saveCreation"), $("#downloadFusion"), $("#generate3D"), $("#njWantPhysical"), $("#page-create [data-nj-action=submit]")].filter(Boolean)) {
+    el.disabled = !result || busy || el.id === "generate3D" && modelBusy;
+  }
+  $("#generate3D").textContent = "⬡ 带去 3D 工坊";
+  const steps = $$(".fusion-flow .flow-step");
+  const active = result && !busy ? 2 : (subject || pending || busy ? 1 : 0);
+  steps.forEach((el, i) => {
+    el.classList.toggle("current", i === active);
+    if (i === active) el.setAttribute("aria-current", "step");
+    else el.removeAttribute("aria-current");
+  });
+  if (busy) {
+    if (!uxGenerationStarted) {
+      uxGenerationStarted = Date.now();
+      uxGenerationTimer = setInterval(uxWaitTime, 1000);
+    }
+    uxWaitTime();
+  } else {
+    clearInterval(uxGenerationTimer);
+    uxGenerationTimer = 0;
+    uxGenerationStarted = 0;
+    $("#uxGenerationTime").hidden = true;
+    $("#fusionStatus").textContent = pending ? "可接着查看任务" : fusionKind === "demo" ? "正在看流程示例" : result ? "二创图已就绪" : subject ? "素材已就绪" : "等你放入第一张图";
+    if (helper.dataset.error !== "true") helper.textContent = fusionKind === "demo"
+      ? "此处是预制示例。点「生成二创图」才会提交一张新图。"
+      : pending ? "已提交的任务可以继续查看。"
+      : subject ? "点击生成才使用你的 Aholo 额度。"
+      : "先添加角色图。灵感图和创作要求可以任选其一，也可以一起用。";
+  }
+  uxSyncModel();
+}
+
+function islandSetupCreator() {
+  const input = $("#islandStyleUpload");
+  $("#islandStyleChoose").onclick = () => input.click();
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file || fusionBusy || fusionPendingJob()) return;
+    const status = $("#islandStyleStatus");
+    status.textContent = "正在读取灵感图…";
+    islandReferenceBusy = true;
+    islandSyncCreator();
+    try {
+      if (!/^image\/(png|jpeg|webp)$/i.test(file.type) || file.size > 12 * 1024 * 1024) {
+        throw Error("请选择 12MB 以内的 JPG、PNG 或 WebP。");
+      }
+      islandInspiration = { name: file.name.slice(0, 100), data: await optimizeUpload(file) };
+      fusionImage = null;
+      fusionKind = "none";
+      status.textContent = "灵感图已备好。";
+    } catch (error) {
+      status.textContent = error.message || "这张灵感图读不出来。";
+    } finally {
+      islandReferenceBusy = false;
+      input.value = "";
+      updatePreview();
+    }
+  };
+  $("#islandStyleRemove").onclick = () => {
+    islandInspiration = null;
+    fusionImage = null;
+    fusionKind = "none";
+    $("#islandStyleStatus").textContent = "";
+    updatePreview();
+  };
+  $("#generate3D").onclick = () => {
+    if (!fusionImage || fusionBusy) return;
+    wsMode = "current";
+    wsNameEdited = false;
+    location.hash = "#/print";
+    wsSync();
+  };
+  updatePreview();
+}
+
 async function compressImageData(src, maxSize = 1050, quality = 0.83) {
   const image = new Image();
   image.src = src, await image.decode().catch(() => {
@@ -278,13 +454,13 @@ async function compressImageData(src, maxSize = 1050, quality = 0.83) {
   return context.fillStyle = "#fff9ef", context.fillRect(0, 0, canvas.width, canvas.height), context.drawImage(image, 0, 0, canvas.width, canvas.height), canvas.toDataURL("image/jpeg", quality);
 }
 function downloadFusion() {
-  const src = fusionImage || !customUpload && selected.image;
+  const src = fusionImage;
   if (!src) {
     toast("先生成融合图片吧～");
     return;
   }
   const a = document.createElement("a");
-  a.href = src, a.download = "NAIWA-" + Date.now() + (src.startsWith("data:image/jpeg") ? ".jpg" : src.startsWith("data:image/webp") || src.includes(".webp") ? ".webp" : ".png"), document.body.appendChild(a), a.click(), a.remove(), toast("融合图片已准备下载！");
+  a.href = src, a.download = "ZAOWU-" + Date.now() + (src.startsWith("data:image/jpeg") ? ".jpg" : src.startsWith("data:image/webp") || src.includes(".webp") ? ".webp" : ".png"), document.body.appendChild(a), a.click(), a.remove(), toast("融合图片已准备下载！");
 }
 function setupChips(id, callback) {
   $$(`#${id} .select-chip`).forEach((btn) => btn.addEventListener("click", () => {
@@ -292,12 +468,12 @@ function setupChips(id, callback) {
   }));
 }
 function randomName() {
-  const a = ["闪电", "元气", "奶油", "霹雳", "月亮", "宇宙", "柠檬", "迷你", "超能", "布丁", "暴走"], b = ["小奶侠", "奶蛙大王", "奶骑士", "小奶神", "奶萌怪", "奶霸天", "奶丸子"], pick = a[Math.floor(Math.random() * a.length)] + b[Math.floor(Math.random() * b.length)];
+  const a = ["闪电", "元气", "奶油", "霹雳", "月亮", "宇宙", "柠檬", "迷你", "超能", "布丁", "暴走"], b = ["巡游员", "小枣侠", "小骑士", "纸飞机", "软萌怪", "造物师", "糯米团"], pick = a[Math.floor(Math.random() * a.length)] + b[Math.floor(Math.random() * b.length)];
   $("#customName").value = pick, updatePreview(), toast(`好耶！新名字：${pick}`);
 }
 function makeSaved(c) {
-  let image = fusionImage || (customUpload ? customUpload?.data : c?.image), kind = customUpload ? fusionKind === "ai" ? "fusion" : fusionKind === "demo" ? "demo" : fusionKind === "imported" ? "imported" : "draft" : "preset-saved";
-  return { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), characterId: c?.id || "custom", name: ($("#customName").value || c?.name || "我的角色").trim().slice(0, 22), image, sourceImage: customUpload?.data || "/zaowu-island/assets/image-1af72016eee340d0.webp", sourceName: customUpload?.name || c?.short || "我的灵感", status: kind === "fusion" ? "实时AI融合图" : kind === "demo" ? "AI融合示例·非实时" : kind === "imported" ? "已导入融合图" : kind === "draft" ? "参考草案·未融合" : "首发概念图·已收藏", mix, vibe, gear, created: Date.now(), kind };
+  let image = fusionImage || (customUpload ? customUpload?.data : c?.image), kind = fusionKind === "ai" ? "fusion" : fusionKind === "demo" ? "demo" : fusionKind === "imported" ? "imported" : customUpload ? "draft" : "preset-saved";
+  return { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), characterId: c?.id || "custom", name: ($("#customName").value || c?.name || "我的角色").trim().slice(0, 22), image, sourceImage: islandSubject() || "", sourceName: customUpload?.name || c?.short || "我的灵感", status: kind === "fusion" ? "实时AI融合图" : kind === "demo" ? "AI融合示例·非实时" : kind === "imported" ? "已导入融合图" : kind === "draft" ? "参考草案·未融合" : "首发概念图·已收藏", mix, vibe, gear, created: Date.now(), kind };
 }
 function saveItem(item) {
   saved.unshift(item), saved.length > 60 && (saved = saved.slice(0, 60));
@@ -320,7 +496,7 @@ function renderCollection() {
   $("#collectionGrid").innerHTML = data.length ? data.map((item) => {
     const id = safeText(item.id);
     return `<article class="collection-card ${item.kind === "draft" ? "custom-draft" : ""}"><div class="collection-image" data-detail="${id}" role="button" tabindex="0"><img decoding="async"  src="${item.image || "/zaowu-island/assets/image-1af72016eee340d0.webp"}" alt="${safeText(item.name)}" loading="lazy"><span class="status-chip">${safeText(item.status)}</span></div><div class="collection-info"><h3>${safeText(item.name)}</h3><p>${safeText(item.sourceName)} · ${item.kind === "draft" ? "尚未AI融合" : item.kind === "fusion" ? "实时AI已融合" : item.kind === "demo" ? "演示融合结果" : "可爱指数 MAX"}</p><div class="collection-controls"><button type="button" class="mini-btn" data-detail="${id}">查看角色 ↗</button>${item.kind !== "preset" ? `<button type="button" class="mini-btn danger" data-delete="${id}">移除 ×</button>` : `<button type="button" class="mini-btn" data-save-preset="${item.characterId}">♡ 收藏</button>`}</div></div></article>`;
-  }).join("") : '<div class="empty-state"><span>♡</span><h3>这里还空空的呢！</h3><p>去造物改造所挑一只喜欢的奶蛙，让你的宇宙热闹起来。</p><a href="#/create" class="btn btn-hot">去创造角色 ↗</a></div>', $$("#collectionGrid [data-detail]").forEach((el) => {
+  }).join("") : '<div class="empty-state"><span>♡</span><h3>这里还空空的呢！</h3><p>去改造所造个喜欢的角色，再给它留个位置。</p><a href="#/create" class="btn btn-hot">去创造角色 ↗</a></div>', $$("#collectionGrid [data-detail]").forEach((el) => {
     let fn = () => detail(el.dataset.detail, data);
     el.addEventListener("click", fn), el.addEventListener("keydown", (e) => {
       e.key === "Enter" && el.tabIndex >= 0 && fn();
@@ -423,7 +599,7 @@ async function luxRefreshConfig() {
   return luxShowConnection(), luxConfig;
 }
 async function luxSnapshot() {
-  const source = fusionImage || (customUpload ? null : selected?.image);
+  const source = fusionImage;
   if (!source) throw Error("请先生成或导入融合图片，再生成对应的模型");
   return { image: source.startsWith("data:image/") ? source : await toDataURI(await (await fetch(source)).blob()), name: ($("#customName").value || selected?.name || "我的角色").trim().slice(0, 80) };
 }
@@ -438,7 +614,62 @@ function luxSaveJob() {
   } catch {
   }
 }
+let islandModelTimer = null, islandModelStarted = 0;
+function islandHideModelProgress() {
+  $("#islandModelProgress").hidden = true;
+  $("#modelStatus").setAttribute("aria-live", "polite");
+  clearInterval(islandModelTimer);
+  islandModelTimer = null;
+  islandModelStarted = 0;
+}
+function islandRenderModelProgress(phase, title, detail, busy) {
+  const panel = $("#islandModelProgress");
+  const modelVisible = Boolean(window.NaiwaModel?.ready);
+  const showRecovery = Boolean(luxJob?.taskid && luxJob.status !== "failed" && !modelVisible);
+  const activePhase = { prepare: 0, upload: 1, generate: 2, ready: 3 }[phase];
+  if (!busy && !showRecovery && (phase !== "error" || modelVisible)) {
+    islandHideModelProgress();
+    return;
+  }
+  panel.hidden = false;
+  $("#modelStatus").setAttribute("aria-live", "off");
+  panel.dataset.busy = String(busy);
+  panel.dataset.phase = phase;
+  const step = $("#islandModelStep"), meter = $("#islandModelMeter");
+  const stepCopy = activePhase === undefined ? "任务状态" : "第 " + (activePhase + 1) + " / 4 步";
+  if (step.textContent !== stepCopy) step.textContent = stepCopy;
+  const headline = $("#islandModelProgressTitle"), caption = $("#islandModelProgressDetail");
+  if (headline.textContent !== title) headline.textContent = title;
+  if (caption.textContent !== detail) caption.textContent = detail;
+  if (busy) $("#start3DFromPrint").textContent = title;
+  meter.hidden = activePhase === undefined;
+  if (activePhase !== undefined) {
+    meter.value = activePhase;
+    meter.setAttribute("aria-valuetext", "已完成 " + activePhase + " 项，共 4 项");
+  }
+  const resume = $("#islandModelContinue");
+  resume.hidden = busy || !showRecovery;
+  resume.textContent = luxJob?.status === "complete" ? "重新载入预览" : "继续查看任务";
+  resume.onclick = () => void luxResumeJob();
+  const elapsed = $("#islandModelElapsed");
+  elapsed.hidden = !busy;
+  if (busy && islandModelTimer === null) {
+    islandModelStarted = Date.now();
+    const updateElapsed = () => {
+      const seconds = Math.floor((Date.now() - islandModelStarted) / 1000);
+      const minutes = Math.floor(seconds / 60);
+      elapsed.textContent = "已等 " + (minutes ? minutes + " 分 " : "") + (seconds % 60) + " 秒";
+    };
+    updateElapsed();
+    islandModelTimer = setInterval(updateElapsed, 1000);
+  } else if (!busy) {
+    clearInterval(islandModelTimer);
+    islandModelTimer = null;
+    islandModelStarted = 0;
+  }
+}
 function luxStage(phase, title, detail2, busy = false) {
+  islandRenderModelProgress(phase, title, detail2, busy);
   updateModelState(title, detail2, busy), $("#luxTask").hidden = false, $("#luxTaskTitle").textContent = title, $("#luxTaskDetail").textContent = detail2, $("#luxTaskId").textContent = luxJob?.taskid ? "任务编号 " + luxJob.taskid : "";
   const order = ["upload", "generate", "ready"], current = order.indexOf(phase);
   $$("#luxSteps li").forEach((item, index) => {
@@ -513,7 +744,7 @@ async function luxPollTask(taskid, label, phase = "generate") {
       const error = Error(status === 6 ? "Lux3D 任务已取消" : "Lux3D 本次生成未成功，可查看官方工作台后重试");
       throw error.code = "TASK_FAILED", error;
     }
-    luxStage(phase, label + (status === 0 ? " · 排队中" : " · 处理中"), "任务 " + taskid + " · Lux3D 完成后会自动载入模型和材质", true), await new Promise((resolve) => setTimeout(resolve, 2500));
+    luxStage(phase, label + (status === 0 ? " · 排队中" : " · 云端处理中"), "云端完成后会自动载入，可以先逛岛上的其他页面。", true), await new Promise((resolve) => setTimeout(resolve, 2500));
   }
   throw Error("任务仍在处理，已保存任务编号，可以稍后继续查询");
 }
@@ -522,14 +753,14 @@ async function luxApplyResult(result, job) {
   const owner = job.reference.workshopAccount || assetOwner(), payerEpoch = window.NaiwaPersonalAPI?.epoch, glb = result.assets.glb, zip = result.assets.zip;
   generatedModel = { glb: glb.url, zip: zip?.url, taskid: job.taskid, glbAssetId: glb.id, referenceImage: job.reference.image, referenceName: job.reference.name }, $("#modelDownload").href = glb.url, $("#modelDownload").hidden = false, $("#modelDownload").textContent = "↓ 下载彩色GLB", $("#modelDownload").download = job.reference.name + ".glb", IslandPreview.bindModelDownload($("#modelDownload"), glb.url, job.reference.name);
   const archive = $("#luxDownloadZip");
-  archive.hidden = !zip, zip && (archive.href = zip.url, archive.download = job.reference.name + "-PBR.zip"), luxShowReference(job.reference), job.status = "complete", luxJob = job, luxSaveJob(), luxStage("ready", "模型已生成，正在载入材质", "带材质的彩色 GLB 已准备好", true);
+  archive.hidden = !zip, zip && (archive.href = zip.url, archive.download = job.reference.name + "-PBR.zip"), luxShowReference(job.reference), job.status = "complete", luxJob = job, luxSaveJob(), luxStage("ready", "造好啦，正在摆上展台", "正在下载彩色模型并打开预览。", true);
   let archiveWarning = "";
   try {
     const { blob, archived } = await assetArchiveModel(glb.url, job, owner);
     if (owner !== assetOwner() || payerEpoch !== window.NaiwaPersonalAPI?.epoch) return;
     archived && !job.archived && (job.archived = true, luxSaveJob()), archived || (archiveWarning = " 当前浏览器未能保存创作记录，请下载彩色 GLB 备份。");
     const info = await (await ensureModelTools()).loadGLB(blob, job.reference.name);
-    modelSource = "lux", $("#modelColorStatus").textContent = (info.colorSummary || "已保留模型的原始材质和贴图。") + " 参考图已固定为「" + job.reference.name + "」，可对照检查服装、配件与背面。" + archiveWarning, luxStage("ready", "彩色3D模型已就位", "可拖动旋转、滚轮缩放，或导出彩色 GLB"), toast(archiveWarning.trim() || "彩色角色模型已载入！");
+    modelSource = "lux", $("#modelColorStatus").textContent = (info.colorSummary || "已保留模型的原始材质和贴图。") + " 参考图已固定为「" + job.reference.name + "」，可对照检查服装、配件与背面。" + archiveWarning, luxStage("ready", "彩色3D模型已就位", "可拖动旋转、滚轮缩放，或导出彩色 GLB"), toast(archiveWarning.trim() || "造好啦！拖动看看每一面。");
   } catch (error) {
     luxStage("ready", "模型已生成，预览未载入", "可下载彩色 GLB，或点击「重新载入模型」重试预览"), $("#modelColorStatus").textContent = "模型文件已生成，预览未完成：" + String(error.message || error) + archiveWarning;
   }
@@ -539,49 +770,89 @@ async function luxStartGeneration(reference) {
   const payerEpoch = window.NaiwaPersonalAPI?.epoch;
   luxBusy(true), luxShowReference(reference);
   try {
-    location.hash = "#/print", luxJob = null, window.NaiwaModel?.clear(), generatedModel = null, modelSource = "none", $("#modelDownload").hidden = true, $("#luxDownloadZip").hidden = true, luxStage("upload", "准备这张融合图", "正在上传「" + reference.name + "」，保留当前图像作为生成参考", true);
-    const image = await compressImageData(reference.image, 1200, 0.92);
-    if (luxStage("generate", "提交 Lux3D G1", "生成彩色 PBR 几何和材质，目标面数 30 万面", true), payerEpoch !== window.NaiwaPersonalAPI?.epoch) throw Error("账号或 API 已切换，请重新生成。");
+    location.hash = "#/print", luxJob = null, window.NaiwaModel?.clear(), generatedModel = null, modelSource = "none", $("#modelDownload").hidden = true, $("#luxDownloadZip").hidden = true, luxStage("upload", "参考图上岛中", "正在备图，上传后会自动提交给 Aholo。", true);
+    const image = wsReference?.image === reference.image ? reference.image : await compressImageData(reference.image, 1200, 0.92);
+    if (payerEpoch !== window.NaiwaPersonalAPI?.epoch) throw Error("账号或 API 已切换，请重新生成。");
     const created = await IslandPreview.startModel(image);
-    luxJob = { taskid: created.taskid, reference, kind: "generation", status: "pending", created: Date.now(), referenceHash: created.hash }, luxSaveJob(), await luxApplyResult(await luxPollTask(created.taskid, "生成彩色3D模型"), luxJob);
+    if (payerEpoch !== window.NaiwaPersonalAPI?.epoch) return;
+    luxStage("generate", "这颗脑洞正在立体化", "已提交 Aholo，云端建模结束后会自动载入。", true);
+    void ensureModelTools().catch(() => {});
+    
+    const job = { taskid: created.taskid, reference, kind: "generation", status: "pending", created: Date.now(), referenceHash: created.hash };
+    luxJob = job;
+    luxSaveJob();
+    const result = await luxPollTask(job.taskid, "生成彩色模型");
+    if (luxJob === job && payerEpoch === window.NaiwaPersonalAPI?.epoch) await luxApplyResult(result, job);
   } catch (error) {
-    luxJob && error.code === "TASK_FAILED" && (luxJob.status = "failed", luxSaveJob()), luxStage("error", "模型尚未生成", error.message), toast(error.message);
+    if (payerEpoch !== window.NaiwaPersonalAPI?.epoch) return;
+    luxJob && error.code === "TASK_FAILED" && (luxJob.status = "failed", luxSaveJob()), luxStage("error", "这次建模还没完成", error.message), toast(error.message);
   } finally {
     luxBusy(false), $("#luxResume").hidden = !luxJob?.taskid || luxJob.status === "failed";
   }
 }
 async function generate3DModel() {
-  if (!modelBusy) try {
-    const reference = await luxSnapshot();
-    if (luxShowReference(reference), location.protocol === "file:") {
-      await luxOpenConnection(true, reference);
-      return;
+  if (modelBusy || uxImportedModelBusy) return;
+  let reference, connected = false;
+  luxBusy(true);
+  islandRenderModelProgress("prepare", "这颗脑洞，准备立起来。", "正在整理参考图片、检查 Aholo 连接。", true);
+  try {
+    if (location.protocol === "file:") {
+      reference = await luxSnapshot();
+    } else {
+      const [source, connection] = await Promise.all([luxSnapshot(), luxRefreshConfig()]);
+      reference = source;
+      connected = connection.ready;
     }
-    if (await luxRefreshConfig(), !luxConfig.ready) {
-      await luxOpenConnection(true, reference);
-      return;
-    }
-    await luxStartGeneration(reference);
+    luxShowReference(reference);
   } catch (error) {
+    luxStage("error", "参考图还没准备好", error.message);
     toast(error.message);
+  } finally {
+    luxBusy(false);
+  }
+  if (!reference) return;
+  if (connected) {
+    await luxStartGeneration(reference);
+  } else {
+    islandHideModelProgress();
+    await luxOpenConnection(true, reference);
   }
 }
+
 async function luxResumeJob() {
-  if (!(modelBusy || !luxJob)) {
-    if (await luxRefreshConfig(), !luxConfig.ready) {
-      await luxOpenConnection(false);
+  if (modelBusy || uxImportedModelBusy || !luxJob) return;
+  const job = luxJob, epoch = window.NaiwaPersonalAPI?.epoch;
+  const phase = job.status === "complete" ? "ready" : "generate";
+  let reconnect = false;
+  luxBusy(true);
+  islandRenderModelProgress(phase,
+    "正在找回这颗脑洞", "正在查询已有任务。", true);
+  try {
+    if (!(await luxRefreshConfig()).ready) {
+      reconnect = true;
       return;
     }
-    luxBusy(true), location.hash = "#/print";
-    try {
-      luxStage("generate", "继续查询模型", "任务 " + luxJob.taskid, true), await luxApplyResult(await luxPollTask(luxJob.taskid, "查询模型"), luxJob);
-    } catch (error) {
-      error.code === "TASK_FAILED" && (luxJob.status = "failed", luxSaveJob()), luxStage("error", "暂时无法载入模型", error.message), toast(error.message);
-    } finally {
-      luxBusy(false), $("#luxResume").hidden = luxJob?.status === "failed";
+    if (luxJob !== job || epoch !== window.NaiwaPersonalAPI?.epoch) return;
+    luxStage(phase, "继续查看建模任务", "找到结果后会自动载入预览。", true);
+    void ensureModelTools().catch(() => {});
+    const result = await luxPollTask(job.taskid, "查询建模任务", phase);
+    if (luxJob === job && epoch === window.NaiwaPersonalAPI?.epoch) await luxApplyResult(result, job);
+  } catch (error) {
+    if (luxJob !== job || epoch !== window.NaiwaPersonalAPI?.epoch) return;
+    if (error.code === "TASK_FAILED") {
+      job.status = "failed";
+      luxSaveJob();
     }
+    luxStage("error", "暂时没能载入模型", error.message);
+    toast(error.message);
+  } finally {
+    if (reconnect) islandHideModelProgress();
+    luxBusy(false);
+    $("#luxResume").hidden = !luxJob?.taskid || luxJob.status === "failed";
+    if (reconnect) await luxOpenConnection(false);
   }
 }
+
 async function retextureCurrentModel() { toast("当前工坊支持 Lux3D 彩色建模和模型导出。"); }
 
 async function exportCurrentModel() {
@@ -649,7 +920,8 @@ function setupHeroStage() {
   if (!stage) return;
   const label = $("#heroStageName"), detail2 = $("#heroStageDesc");
   stage.querySelectorAll("[data-stage-character]").forEach((btn) => {
-    const char = charById(btn.dataset.stageCharacter);
+    const stageOnlyCharacter = {"id":"gold-frog","name":"金焰奶蛙","short":"金焰奶蛙","theme":"奶蛙系列","desc":"头顶金焰，系好蓝腰带，站上岛边的展台。","detail":"橙蓝战衣和金色发束，源自枣物岛的第一批角色实验。3D 预览是按参考图制作的展示模型。","image":"/zaowu-island/assets/image-30d52fe831beae6f.webp","model":"/zaowu-island/assets/cast/gold-frog.glb"};
+    const char = btn.dataset.stageCharacter === stageOnlyCharacter.id ? stageOnlyCharacter : charById(btn.dataset.stageCharacter);
     btn.addEventListener("mouseenter", () => {
       label.textContent = char ? char.name : "奶蛙 · 原始形态", detail2.textContent = char ? char.desc : "所有神奇变身，都从这只圆滚滚的奶蛙开始。";
     }), btn.addEventListener("focus", () => {
@@ -685,11 +957,11 @@ async function setupModelViewer(files, { fromAsset = false } = {}) {
 }
 function init() {
   document.addEventListener("island:download-error", () => toast("模型暂时下载失败，请稍后重试。"));
-  saved = readSaved(), updateCounts(), renderFeatured(), selectCharacter("raccoon-frog"), renderCollection(), window.addEventListener("hashchange", navigate), navigate(), $("#hamburger").onclick = () => {
+  saved = readSaved(), updateCounts(), renderFeatured(), selectCharacter(null), renderCollection(), window.addEventListener("hashchange", navigate), navigate(), $("#hamburger").onclick = () => {
     let b = $(".nav-menu").classList.toggle("open");
     $("#hamburger").setAttribute("aria-expanded", String(b));
   }, $("#quickCollection").onclick = () => location.hash = "#/collection", $("#shuffleFeatured").onclick = () => {
-    window.featuredOrder = [...CHARACTERS].sort(() => Math.random() - 0.5), renderFeatured(), toast("奶蛙天团重新排队啦～");
+    window.featuredOrder = [...CHARACTERS].sort(() => Math.random() - 0.5), renderFeatured(), toast("岛民们重新排队啦～");
   }, $("#mixRange").addEventListener("input", (e) => {
     mix = Number(e.target.value), invalidateFusion();
   }), setupChips("vibeChips", (x) => {
@@ -708,7 +980,7 @@ function init() {
     } catch (e2) {
       toast(e2.message || "融合图片导入失败");
     }
-  }), $("#downloadFusion").onclick = downloadFusion, $("#saveCreation").onclick = () => saveItem(makeSaved(customUpload ? null : selected)), $("#generate3D").onclick = generate3DModel, $("#start3DFromPrint").onclick = generate3DModel, setupOriginalNaiwaVideo(), setupHeroStage(), setupFrogSound(), window.njLuxSetup = setupLux3D(), setupCommunity(), setupUserExperience(), setupWorkshopWorkspace(), setupRelease(), setupAccount(), setupAssets(), $$(".filter-btn").forEach((btn) => btn.onclick = () => {
+  }), $("#downloadFusion").onclick = downloadFusion, $("#saveCreation").onclick = () => saveItem(makeSaved(customUpload ? null : selected)), $("#generate3D").onclick = generate3DModel, $("#start3DFromPrint").onclick = generate3DModel, setupOriginalNaiwaVideo(), setupHeroStage(), setupFrogSound(), window.njLuxSetup = setupLux3D(), setupCommunity(), setupUserExperience(), setupWorkshopWorkspace(), islandSetupCreator(), setupRelease(), setupAccount(), setupAssets(), $$(".filter-btn").forEach((btn) => btn.onclick = () => {
     $$(".filter-btn").forEach((x) => x.classList.remove("active")), btn.classList.add("active"), currentFilter = btn.dataset.filter, renderCollection();
   }), $$(".size-option").forEach((btn) => btn.onclick = () => {
     $$(".size-option").forEach((x) => x.classList.remove("selected")), btn.classList.add("selected"), printSize = Number(btn.dataset.size), toast(`已选择 ${printSize}cm 的目标尺寸，导出与制作前请确认实际比例`);
@@ -787,10 +1059,20 @@ function setupOriginalNaiwaVideo() {
   function load(useFast = true) {
     cancelFrames(), loaded = true, ready = false, fast = useFast, video.hidden = true, canvas.hidden = false, video.src = useFast ? video.dataset.fastSrc : video.dataset.fallbackSrc, video.preload = "auto", video.load();
   }
+  let waitingForPosters = false;
+  function loadAfterPosters() {
+    if (waitingForPosters || matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return;
+    waitingForPosters = true;
+    const posters = [...$$("#heroStage .stage-toy img")].map(image => image.decode());
+    Promise.race([Promise.allSettled(posters), new Promise(resolve => setTimeout(resolve, 1800))]).then(() => {
+      waitingForPosters = false;
+      if (!loaded && visible()) load(!!video.canPlayType('video/webm; codecs="vp9,opus"'));
+    });
+  }
   function updateVisibility() {
     const active = visible();
     button.closest(".hero-stage").classList.toggle("is-offscreen", !active), active ? loaded ? ready && video.play().then(schedule).catch(() => {
-    }) : load(!!video.canPlayType('video/webm; codecs="vp9,opus"')) : (cancelFrames(), video.pause(), video.muted = true, resetLabel());
+    }) : loadAfterPosters() : (cancelFrames(), video.pause(), video.muted = true, resetLabel());
   }
   function playWithSound() {
     if (hasClicked && !video.muted) {
@@ -869,7 +1151,7 @@ function njRenderGallery() {
   document.getElementById("njGallery").innerHTML = list.length ? list.map(njWorkCard).join("") : '<div class="nj-empty"><b>这里，给你的脑洞留了个位置。</b><p>暂时还没有成员发布二创。创作后即可自愿公开分享。</p><button class="btn btn-hot" data-nj-action="submit">投稿我的作品 ↗</button></div>';
 }
 function njCurrentWork() {
-  const image = fusionImage || (customUpload ? null : selected?.image);
+  const image = fusionImage;
   return image ? { title: document.getElementById("customName").value || selected?.name || "我的角色", image, presetId: !fusionImage && !customUpload ? selected?.id : null } : null;
 }
 function njBindWorkButtons() {
@@ -1329,23 +1611,8 @@ async function nfLike(id) {
     }
   });
 }
-async function nfRenderProfile() {
-  const root = document.getElementById("nfProfile"), activity = document.getElementById("nfProfileActivity");
-  try {
-    await njConfig(), nfNavProfile();
-    const member = njConfiguration.member;
-    if (!member) {
-      nfProfileData = null, activity.hidden = true, activity.replaceChildren(), root.innerHTML = '<div class="nf-profile-hero"><img decoding="async" loading="lazy"  class="nf-profile-avatar" src="' + safeText(njArtwork("base")) + '" alt="枣物岛头像"><div><h1>你的枣物岛，从这里开始。</h1><p>免费加入枣友会，管理二创、讨论和实物支持。</p></div><button class="btn btn-hot" data-forum-action="profile-join">创建我的共创身份 ↗</button></div><p class="nf-profile-note">身份保存在当前浏览器，暂不支持跨设备同步。创作和浏览仍可直接使用。</p>';
-      return;
-    }
-    const [mine, forum, gallery] = await Promise.all([njAPI("mine"), njAPI("forum?mine=1"), njAPI("gallery")]);
-    if (location.hash !== "#/profile") return;
-    const works = mine.items, supports = [gallery.seed, ...gallery.items].filter((work) => work?.mine?.supported);
-    nfProfileData = { works, posts: forum.items, supports }, root.innerHTML = `<div class="nf-profile-hero"><img decoding="async" loading="lazy"  class="nf-profile-avatar" src="${safeText(nfAvatar(member))}" alt="我的头像"><div><h1>${safeText(member.nickname)}</h1><p>${safeText(member.bio || "把脑洞变成奶蛙，把喜欢分享给同伴。")}</p><small>枣友会共创玩家 · ${new Date(member.joinedAt).toLocaleDateString("zh-CN")} 加入</small></div><button class="btn btn-outline" data-forum-action="edit-profile">编辑资料 ↗</button></div>`, activity.innerHTML = `<div class="nf-profile-stats"><button data-profile-tab="works"><strong>${works.length}</strong><span>我的二创</span></button><button data-profile-tab="posts"><strong>${forum.items.length}</strong><span>我的讨论</span></button><button data-profile-tab="supports"><strong>${supports.length}</strong><span>实物支持</span></button><button data-profile-tab="favorites"><strong>${saved.length}</strong><span>本机收藏</span></button></div><div class="nf-profile-tabs"><button data-profile-tab="works">我的二创</button><button data-profile-tab="posts">我的讨论</button><button data-profile-tab="supports">我的支持</button><button data-profile-tab="favorites">我的收藏</button></div><div class="nf-profile-content" id="nfProfileContent"></div><p class="nf-profile-note">当前身份保存在本浏览器。换设备或清除浏览器数据后，暂不支持找回和同步。<button class="nf-about-toggle" data-forum-action="external-group">预约外部交流群 ↗</button></p>`, activity.hidden = false, nfRenderProfileTab();
-  } catch (error) {
-    nfProfileData = null, activity.hidden = true, activity.replaceChildren(), root.innerHTML = '<div class="nf-empty"><h3>' + safeText(error.message) + '</h3><button class="btn btn-outline" data-forum-action="profile-refresh">重新加载</button></div>';
-  }
-}
+async function nfRenderProfile() { renderIslandProfile(); }
+
 function nfRenderProfileTab() {
   if (!nfProfileData) return;
   const root = document.getElementById("nfProfileContent"), { works, posts, supports } = nfProfileData;
@@ -1464,7 +1731,7 @@ function uxUploadMessage(message, error = false) {
   status.textContent = message, status.dataset.error = String(error), status.hidden = !message;
 }
 async function uxLoadReference(file) {
-  if (!file || fusionBusy || uxUploadBusy) return;
+  if (!file || fusionBusy || uxUploadBusy || fusionPendingJob()) return;
   if (!(file.type ? /^image\/(png|jpeg|webp)$/i.test(file.type) : /\.(png|jpe?g|webp)$/i.test(file.name))) {
     uxUploadMessage("请选择 JPG、PNG 或 WEBP 图片。原来的参考图已保留。", true), $("#referenceUpload").value = "";
     return;
@@ -1476,28 +1743,14 @@ async function uxLoadReference(file) {
   uxUploadBusy = true, uxUploadMessage("正在读取参考图…"), uxSync();
   try {
     const data = await optimizeUpload(file);
-    customUpload = { name: file.name.slice(0, 100), data }, fusionImage = null, fusionKind = "none", uxResultSettings = "", $("#customName").value = "", $("#customName").placeholder = "我的专属角色", renderCreatorOptions(), updatePreview(), uxUploadMessage("参考图已就绪。调整设定后，点击「生成角色二创图」。");
+    islandPickedSubject = false, customUpload = { name: file.name.slice(0, 100), data }, fusionImage = null, fusionKind = "none", uxResultSettings = "", $("#customName").value = "", $("#customName").placeholder = "我的专属角色", updatePreview(), uxUploadMessage("参考图已就绪。调整设定后，点击「生成角色二创图」。");
   } catch {
     uxUploadMessage("无法读取这张图片。请重新导出为 JPG、PNG 或 WEBP 后重试，原来的参考图已保留。", true);
   } finally {
     uxUploadBusy = false, $("#referenceUpload").value = "", uxSync();
   }
 }
-function uxSync() {
-  if (!uxReady) return;
-  const hasImage = !!(fusionImage || !customUpload && selected), changed = !!(fusionImage && uxResultSettings && uxSettings() !== uxResultSettings), choosing = $("#referenceChoose");
-  choosing.disabled = fusionBusy || uxUploadBusy, choosing.textContent = uxUploadBusy ? "正在读取图片…" : customUpload ? "更换参考图片" : "选择参考图片", $("#referenceDropzone").setAttribute("aria-busy", String(uxUploadBusy)), $("#referenceDropzone").classList.toggle("selected", !!customUpload), $("#referenceUploadSummary").hidden = !customUpload, $("#referenceNext").hidden = !customUpload, $("#removeReference").disabled = fusionBusy || uxUploadBusy, $("#referenceNext").disabled = fusionBusy || uxUploadBusy, customUpload && ($("#referenceUploadThumb").src = customUpload.data, $("#referenceUploadName").textContent = customUpload.name);
-  const source = $("#fusionSourceImage"), src = customUpload?.data || selected?.reference || selected?.image || FUSION_MASCOT_IMAGE;
-  source.getAttribute("src") !== src && (source.src = src), $("#fusionSourceImage").alt = customUpload ? "你选择的参考图片" : "当前选中的角色参考图", $("#sourceBadge").textContent = customUpload ? "已选择参考图" : "预设角色参考", $("#sourceCaption").textContent = customUpload ? "参考图：" + customUpload.name : (selected?.name || "奶蛙") + " · 当前生成会使用这张参考图";
-  const status = $("#fusionStatus"), helper = $("#fusionHelper");
-  $("#generateFusion").setAttribute("aria-busy", String(fusionBusy)), $("#fusionResultWrap").setAttribute("aria-busy", String(fusionBusy)), $("#generateFusion").textContent = fusionBusy ? "正在生成，请稍候…" : fusionPendingJob() ? "继续查看生成结果" : changed ? "按新设定重新生成" : fusionKind === "ai" ? "再生成一张奶蛙二创图" : "生成角色二创图", fusionBusy ? (uxGenerationStarted || (uxGenerationStarted = Date.now(), uxGenerationTimer = setInterval(uxWaitTime, 1e3)), uxWaitTime()) : (clearInterval(uxGenerationTimer), uxGenerationTimer = 0, uxGenerationStarted = 0, $("#uxGenerationTime").hidden = true, status.textContent = changed ? "设定已调整 · 已保留上一张结果" : fusionKind === "ai" ? "二创图片已生成" : fusionKind === "imported" ? "成品图已导入" : fusionKind === "demo" ? "预先生成的示例" : customUpload ? "参考图已就绪 · 等待生成" : "预设示例 · 尚未生成新图", helper.dataset.error !== "true" && (helper.textContent = changed ? "当前图片已保留。新设定还未应用，点击「按新设定重新生成」后才会产生新结果。" : fusionKind === "ai" ? "这张二创图已经就绪。可以收藏、下载，或继续制作 3D 模型。" : fusionKind === "imported" ? "这是你导入的成品图，可直接收藏、下载或制作 3D 模型。" : customUpload ? "参考图已选好。点击上方「生成角色二创图」开始；选择图片本身不会提交生成任务。" : "正在查看预设示例。你可以使用当前参考图生成新图，也可以在左侧换成自己的图片。")), $("#saveCreation").textContent = "♡ 收藏图片", $("#downloadFusion").textContent = "↓ 下载图片", $("#saveCreation").disabled = !hasImage || fusionBusy, $("#downloadFusion").disabled = !hasImage || fusionBusy, $("#generate3D").textContent = modelBusy ? "模型处理中…" : "⬡ 生成 3D 模型", $("#generate3D").disabled = !hasImage || fusionBusy || modelBusy;
-  const importLabel = $("#generatedImageUpload").closest("label");
-  importLabel.setAttribute("aria-disabled", String(fusionBusy)), importLabel.tabIndex = fusionBusy ? -1 : 0;
-  const steps = $$(".fusion-flow .flow-step");
-  steps.forEach((step, i) => {
-    step.removeAttribute("aria-current"), step.classList.toggle("current", i === (fusionImage ? 2 : 1));
-  }), steps.length === 3 && (steps[0].textContent = "✓ 选择参考图", steps[1].textContent = (fusionImage ? "✓" : "②") + " 生成二创图", steps[2].textContent = "③ 制作3D模型", steps[fusionImage ? 2 : 1].setAttribute("aria-current", "step")), $$(".creator-character,.select-chip,.size-option").forEach((button) => button.setAttribute("aria-pressed", String(button.classList.contains("selected")))), uxSyncModel();
-}
+function uxSync() { islandSyncCreator(); }
 function uxWaitTime() {
   if (!fusionBusy || !uxGenerationStarted) return;
   const el = $("#uxGenerationTime");
@@ -1546,13 +1799,13 @@ function setupUserExperience() {
       uxSyncModel();
     }
   }, openTechModal = function() {
-    openModal('<span class="dialog-tag">从图片到实物</span><h2 id="dialogTitle">先确认形象，再确认实物。</h2><ol class="ux-workflow-list"><li><b>创作二创图片</b><p>上传清晰参考图，调整设定，生成并选定喜欢的奶蛙。</p></li><li><b>制作彩色 3D 模型</b><p>用二创图生成模型，或导入已有模型，旋转检查配件和背面。</p></li><li><b>确认样品与报价</b><p>团队检查尺寸、壁厚、支撑与材料，再确认实样、费用和交期。</p></li><li><b>确认后制作与交付</b><p>提交制作意向不会直接付款。方案确认后，再安排打印、后处理与交付。</p></li></ol><button type="button" class="btn btn-hot" id="uxWorkflowStart">去创作我的角色</button>'), $("#uxWorkflowStart").onclick = () => {
+    openModal('<span class="dialog-tag">从图片到实物</span><h2 id="dialogTitle">先确认形象，再确认实物。</h2><ol class="ux-workflow-list"><li><b>创作二创图片</b><p>上传清晰参考图，调整设定，生成并选定喜欢的角色。</p></li><li><b>制作彩色 3D 模型</b><p>用二创图生成模型，或导入已有模型，旋转检查配件和背面。</p></li><li><b>确认样品与报价</b><p>团队检查尺寸、壁厚、支撑与材料，再确认实样、费用和交期。</p></li><li><b>确认后制作与交付</b><p>提交制作意向不会直接付款。方案确认后，再安排打印、后处理与交付。</p></li></ol><button type="button" class="btn btn-hot" id="uxWorkflowStart">去创作我的角色</button>'), $("#uxWorkflowStart").onclick = () => {
       closeModal(), location.hash = "#/create";
     };
   }, $("#referenceChoose").onclick = () => {
     !fusionBusy && !uxUploadBusy && $("#referenceUpload").click();
   }, $("#removeReference").onclick = () => {
-    selectCharacter(selected?.id || "raccoon-frog"), uxUploadMessage("已移除上传图片，恢复为预设角色参考。"), $("#referenceChoose").focus({ preventScroll: true });
+    selectCharacter(null), uxUploadMessage("已移除参考图。"), $("#referenceChoose").focus({ preventScroll: true });
   }, $("#referenceNext").onclick = () => {
     $(".fusion-actions").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" }), $("#generateFusion").focus({ preventScroll: true });
   };
@@ -1579,7 +1832,7 @@ function setupUserExperience() {
     }, true);
   }
   const connected = $(".lux-connect-row>small");
-  connected && (connected.textContent = "3D 建模使用你的 Lux3D 账户额度");
+  connected && (connected.textContent = "生图和建模使用你的 Aholo 额度");
   let returnFocus = null, previousOverflow = "", background = [];
   const previousOpen = openModal, previousClose = closeModal;
   openModal = function(markup) {
@@ -1611,6 +1864,7 @@ function setupUserExperience() {
 window.NAIWA_HERO_REFERENCES = {"spider-frog":"/zaowu-island/assets/cast/spider-frog.webp","raccoon-frog":"/zaowu-island/assets/cast/raccoon-frog.webp","titan-frog":"/zaowu-island/assets/cast/titan-frog.webp","yellow-frog":"/zaowu-island/assets/cast/yellow-frog.webp","red-frog":"/zaowu-island/assets/cast/red-frog.webp","tree-frog":"/zaowu-island/assets/cast/tree-frog.webp"};
 let nrEpoch = 0, nrPasteInput = null, nrVersionPending = false;
 function nrClearPayer() {
+  islandHideModelProgress();
   nrEpoch++, fusionRemember(null);
   try {
     localStorage.removeItem(LUX3D_JOB_KEY);
@@ -1705,7 +1959,7 @@ function nrRestoreDraft() {
     const name = $("#customName");
     name.value = draft.name || "", name.placeholder = customUpload ? "我的专属角色" : selected.name, $("#mixRange").value = mix;
     for (const [id, value] of [["vibeChips", vibe], ["gearChips", gear]]) for (const chip of document.querySelectorAll("#" + id + " .select-chip")) chip.classList.toggle("selected", chip.dataset.value === value);
-    renderCreatorOptions(), updatePreview();
+    updatePreview();
   } catch {
   }
 }
@@ -1732,7 +1986,7 @@ function setupRelease() {
     previous(), $("#sourceBadge").textContent = customUpload ? "你上传的参考图" : "原始 IP · 未融合", $("#sourceCaption").textContent = customUpload ? "参考：" + customUpload.name : (selected?.short || "原始 IP") + " · 原始角色参考";
   };
   const dimensions = document.createElement("div");
-  dimensions.className = "editor-field", dimensions.innerHTML = '<label for="fusionDimensions">生成图片尺寸</label><select id="fusionDimensions"><option value="1024x1536">竖版 2:3 · 1024 × 1536</option><option value="1024x1024">方图 1:1 · 1024 × 1024</option><option value="1536x1024">横版 3:2 · 1536 × 1024</option></select><small>保留完整角色；输出会适配所选画布，不拉伸、不裁掉配件。</small>', $("#customName").closest(".editor-field").before(dimensions), $("#fusionDimensions").addEventListener("change", () => updatePreview()), $("#customName").value = "", $("#customName").placeholder = selected?.name || "给你的奶蛙起个名字", renderCreatorOptions(), updatePreview(), $("#luxConnect").onclick = () => void nrOpenAPI(), window.NaiwaPersonalAPI = { open: nrOpenAPI, refresh: nrRefreshAPI, get epoch() {
+  dimensions.className = "editor-field", dimensions.innerHTML = '<label for="fusionDimensions">生成图片尺寸</label><select id="fusionDimensions"><option value="1024x1536">竖版 2:3 · 1024 × 1536</option><option value="1024x1024">方图 1:1 · 1024 × 1024</option><option value="1536x1024">横版 3:2 · 1536 × 1024</option></select><small>保留完整角色；输出会适配所选画布，不拉伸、不裁掉配件。</small>', $("#customName").closest(".editor-field").before(dimensions), $("#fusionDimensions").addEventListener("change", () => updatePreview()), $("#customName").value = "", $("#customName").placeholder = selected?.name || "给你的奶蛙起个名字", updatePreview(), $("#luxConnect").onclick = () => void nrOpenAPI(), window.NaiwaPersonalAPI = { open: nrOpenAPI, refresh: nrRefreshAPI, get epoch() {
     return nrEpoch;
   } };
   const oldOpen = openModal;
@@ -1755,7 +2009,7 @@ function wsMessage(message, error = false) {
   node.textContent = message, node.dataset.error = String(error);
 }
 function wsCurrentReference() {
-  const image = fusionImage || (customUpload ? null : selected?.image);
+  const image = fusionImage;
   return image ? { image, name: $("#customName").value.trim() || selected?.name || "我的立体角色" } : null;
 }
 function wsChosenReference() {
@@ -1764,9 +2018,10 @@ function wsChosenReference() {
 function wsSync() {
   if (!wsReady) return;
   const reference = wsChosenReference(), ready = !!window.NaiwaModel?.ready, busy = modelBusy || uxImportedModelBusy, pending = luxJob?.taskid && luxJob.status === "pending";
+  if (ready && modelSource === "local" && !busy) islandHideModelProgress();
   $("#wsUseCurrent").classList.toggle("active", wsMode === "current"), $("#wsUseUpload").classList.toggle("active", wsMode === "upload"), $("#wsUseCurrent").setAttribute("aria-pressed", String(wsMode === "current")), $("#wsUseUpload").setAttribute("aria-pressed", String(wsMode === "upload")), $("#wsReferenceImage").hidden = !reference, $("#wsReferenceEmpty").hidden = !!reference, $("#wsReferenceMeta").hidden = !reference, $("#wsRemoveImage").hidden = wsMode === "current", reference ? (wsLastInput !== reference.image && ($("#wsReferenceImage").src = reference.image, wsLastInput = reference.image), $("#wsReferenceLabel").textContent = (wsMode === "current" ? "来自改造所：" : "已选择：") + reference.name, wsNameEdited || ($("#wsModelName").value = reference.name)) : wsNameEdited || ($("#wsModelName").value = "");
   const start = $("#start3DFromPrint");
-  start.disabled = busy || wsReading || !reference && !pending, start.textContent = busy ? "正在处理模型…" : pending ? "继续查询已有任务" : "✳ 用这张图片生成 3D";
+  start.disabled = busy || wsReading || !reference && !pending, start.textContent = busy ? ($("#islandModelProgress").hidden ? "正在载入模型…" : $("#islandModelProgressTitle").textContent) : pending ? "继续查询已有任务" : "✳ 用这张图片生成 3D";
   for (const id of ["wsUseCurrent", "wsUseUpload", "wsChooseImage", "wsPasteImage", "wsRemoveImage", "wsModelName"]) $("#" + id).disabled = busy || wsReading;
   $("#wsDropzone").setAttribute("aria-busy", String(wsReading)), $("#wsPersonalKeyState").textContent = luxConfig?.ready ? "Aholo 已连接 · 使用你的额度" : "Aholo API 尚未连接", $("#wsConnectApi").textContent = luxConfig?.ready ? "管理 Aholo 连接" : "连接 Aholo API";
   const needsPreview = !ready && luxJob?.status === "complete";
@@ -1859,21 +2114,31 @@ function wsDrawHistory() {
   }
 }
 async function wsRestoreExisting() {
-  if (!(location.hash !== "#/print" || wsAutoRestore || uxImportedModelBusy)) {
-    wsAutoRestore = true;
+  if (wsAutoRestore) return wsAutoRestore;
+  if (location.hash !== "#/print" || uxImportedModelBusy) return;
+  wsAutoRestore = (async () => {
     try {
-      if (window.njLuxSetup && await window.njLuxSetup, luxJob?.reference && (luxJob.reference.workshopAccount && luxJob.reference.workshopAccount !== wsAccountKey() || !luxJob.reference.workshopAccount && wsAccountKey() !== "guest")) {
-        luxJob = null, wsSync();
+      if (window.njLuxSetup) await window.njLuxSetup;
+      await window.NaiwaAccount?.ready;
+      if (luxJob?.reference && (luxJob.reference.workshopAccount || "guest") !== wsAccountKey()) {
+        luxJob = null;
+        islandHideModelProgress();
         return;
       }
-      luxJob?.status === "complete" && !window.NaiwaModel?.ready && !modelBusy && !uxImportedModelBusy && (await luxRefreshConfig(), luxConfig.ready && !uxImportedModelBusy && !window.NaiwaModel?.ready && await luxResumeJob()), wsSync();
+      if (location.hash === "#/print" && luxJob?.status === "complete" && luxConfig.ready &&
+          !window.NaiwaModel?.ready && !modelBusy && !uxImportedModelBusy) {
+        await luxResumeJob();
+      }
     } catch {
-      wsSync();
+      // The existing job stays in history if preview restoration cannot run yet.
     } finally {
       wsAutoRestore = false;
+      wsSync();
     }
-  }
+  })();
+  return wsAutoRestore;
 }
+
 function setupWorkshopWorkspace() {
   if (wsReady) return;
   wsReady = true;
@@ -1971,109 +2236,263 @@ function setupWorkshopWorkspace() {
   }), window.addEventListener("hashchange", () => {
     location.hash === "#/print" && (wsSync(), wsRestoreExisting());
   });
-  const accountChanged = () => {
+  const accountChanged = (event) => {
+    if (event.detail?.initial && (!luxJob || (luxJob.reference?.workshopAccount || "guest") === wsAccountKey())) {
+      wsLastHistory = "";
+      wsSync();
+      return;
+    }
+    islandHideModelProgress();
     wsReference = null, wsMode = "current", wsNameEdited = false, wsLastHistory = "", luxJob = null, generatedModel = null, modelSource = "none", window.NaiwaModel?.clear(), $("#modelDownload").hidden = true, $("#luxDownloadZip").hidden = true, $("#luxReference") && ($("#luxReference").hidden = true), $("#luxTask").hidden = true, uxSyncModel();
   };
   window.addEventListener("naiwa-account-change", accountChanged), window.addEventListener("naiwa:account-change", accountChanged), window.addEventListener("naiwa:api-change", () => uxSyncModel()), window.NaiwaWorkshop = { refresh: wsSync, loadReference: wsLoadImage, get reference() {
     return wsChosenReference();
   } }, wsSync(), wsRestoreExisting();
 }
-let naConfig = null, naLoaded = false, naInitialized = false, naNext = null;
-window.NaiwaAccount = { current: null, ready: Promise.resolve(), refresh: naRefresh, open: naOpen };
-async function naRequest(route, body) {
-  body !== void 0 && await naRefresh();
-  const response = await fetch("/api/auth/" + route, { method: body === void 0 ? "GET" : "POST", credentials: "same-origin", cache: "no-store", headers: body === void 0 ? {} : { "Content-Type": "application/json", "x-naiwa-csrf": naConfig.csrf }, ...body === void 0 ? {} : { body: JSON.stringify(body) } }), data = await response.json();
-  if (!response.ok) throw Error(data.error || "账号操作暂时没有完成，请稍后重试。");
+const islandAccountSessionKey = "zaowu-account-session";
+const islandAccountBase = location.hostname === "127.0.0.1"
+  ? location.origin + "/api/island-account/"
+  : "https://zaowu-island-api.netlify.app/api/island-account/";
+let islandAccountToken = "";
+try { islandAccountToken = sessionStorage.getItem(islandAccountSessionKey) || ""; } catch {}
+window.NaiwaAccount = { current: null, ready: Promise.resolve(), refresh: refreshIslandAccount, open: openIslandPhone };
+
+async function islandAccountRequest(action, body) {
+  let response;
+  try {
+    const headers = {};
+    if (islandAccountToken) headers.Authorization = "Bearer " + islandAccountToken;
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    response = await fetch(islandAccountBase + action, {
+      method: body === undefined ? "GET" : "POST", headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(12000)
+    });
+  } catch {
+    throw Error("暂时连不上手机号服务，请稍后再试。");
+  }
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) {
+    throw Object.assign(Error(result?.error || "暂时连不上手机号服务，请稍后再试。"), { status: response.status });
+  }
+  return result;
+}
+
+function setIslandAccountToken(token) {
+  islandAccountToken = token;
+  try {
+    if (token) sessionStorage.setItem(islandAccountSessionKey, token);
+    else sessionStorage.removeItem(islandAccountSessionKey);
+  } catch {}
+}
+
+function updateIslandAccount(account, initial = false) {
+  const previousAccountId = window.NaiwaAccount.current?.id ?? null;
+  const accountId = account?.id ?? null;
+  window.NaiwaAccount.current = account;
+  if (previousAccountId !== accountId) {
+    window.dispatchEvent(new CustomEvent("naiwa-account-change", { detail: { initial, previousAccountId, accountId } }));
+  }
+  const nav = $("#quickCollection");
+  nav.setAttribute("aria-label", account ? account.nickname + "的个人主页" : "打开个人主页");
+  if (location.hash === "#/profile") renderIslandProfile();
+}
+
+async function refreshIslandAccount(initial = false) {
+  const previous = islandAccountToken;
+  const data = await islandAccountRequest("config");
+  if (previous !== islandAccountToken) return data;
+  if (previous && !data.account) setIslandAccountToken("");
+  updateIslandAccount(data.account, initial);
   return data;
 }
-async function naRefresh() {
-  const response = await fetch("/api/auth/config", { credentials: "same-origin", cache: "no-store" }), data = await response.json();
-  if (!response.ok) throw Error(data.error || "账号服务暂时无法连接。");
-  const previousAccountId = window.NaiwaAccount.current?.id || null;
-  naConfig = data, window.NaiwaAccount.current = data.account;
-  const initial = !naLoaded;
-  return naLoaded = true, previousAccountId !== (data.account?.id || null) && window.dispatchEvent(new CustomEvent("naiwa-account-change", { detail: { initial, previousAccountId, accountId: data.account?.id || null } })), naNav(), data;
-}
-function naNav() {
-  const account = window.NaiwaAccount.current, wrapper = document.querySelector(".nj-account");
-  if (!wrapper) return;
-  wrapper.classList.remove("na-login-guest");
-  let entry = document.getElementById("naLoginEntry");
-  entry || (entry = document.createElement("button"), entry.id = "naLoginEntry", entry.className = "na-entry", entry.type = "button", entry.textContent = "登录 / 注册", entry.onclick = () => naOpen("email"), wrapper.append(entry)), entry.hidden = true;
-}
-function naOpen() { toast("本站可直接浏览，账号服务尚未启用。"); }
 
-async function naLogout() {
-  try {
-    await naRequest("logout", {}), await naRefresh(), await njConfig(), nfProfileData = null, clubRenderMembership(), await nfRenderProfile(), toast("已退出账号，个人 API 连接和当前任务身份已清理。");
-  } catch (error) {
-    toast(error.message);
-  }
-}
-function naProfileExtra() {
-  const root = document.getElementById("nfProfile");
+function renderIslandProfile() {
+  const root = $("#nfProfile");
   if (!root) return;
-  const member = njConfiguration?.member, account = window.NaiwaAccount.current;
-  if (root.querySelector(".na-profile-account")?.remove(), !account) {
-    const note2 = root.querySelector(".nf-profile-note");
-    note2 && (note2.textContent = member ? "这是本机旧身份，仅可查看原有内容。注册新账号时，可主动关联这些作品和帖子。" : "注册或登录后，可在不同设备查看账号下的作品、帖子和共创支持。");
-    const join = root.querySelector('[data-forum-action="profile-join"]');
-    if (join && (join.textContent = "注册 / 登录我的账号", join.onclick = (event) => {
-      event.stopPropagation(), naOpen("email");
-    }), member) {
-      const box = document.createElement("div");
-      box.className = "na-profile-account", box.innerHTML = '<div><b>给旧作品一个可找回的账号</b><p>旧身份只在当前浏览器可见。注册时可选择关联已有内容。</p></div><button type="button" data-na-login>注册或登录</button>', root.querySelector(".nf-profile-hero")?.after(box);
-    }
-    return;
+  const account = window.NaiwaAccount.current;
+  const archivedTasks = wsReadHistory();
+  const taskCount = archivedTasks.length;
+  const entries = readSaved();
+  const savedCount = entries.length;
+  const activity = [
+    ["✦", "开始造物", "把你的角色和新灵感搭在一起。", "去改造所", "create"],
+    ["♡", "我的收藏", savedCount ? "这台设备收下了 " + savedCount + " 份灵感。" : "喜欢的造物，先收进收藏夹。", "看收藏", "collection"],
+    ["⬡", "建模任务", taskCount ? "这台设备最近有 " + taskCount + " 条建模记录。" : "继续上次的任务，或造个立体角色。", "去 3D 工坊", "print"]
+  ];
+  root.innerHTML = `
+    <section class="island-profile-hero">
+      <img class="island-profile-avatar" src="/zaowu-island/assets/cast/avatar.webp" width="120" height="120" alt="">
+      <div class="island-profile-intro">
+        <h1>${account ? safeText(account.nickname) + "的造物间" : "欢迎回到你的造物间"}</h1>
+        <p>${account ? safeText(account.phone) + " · 已登录" : "收藏、作品和建模记录，来这里接着造。"}</p>
+      </div>
+      <div class="island-profile-actions">${account
+        ? '<button type="button" class="btn btn-outline" data-island-account="nickname">编辑昵称</button><button type="button" class="btn btn-outline" data-island-account="logout">退出登录</button>'
+        : '<button type="button" class="btn btn-hot" data-island-account="phone">手机号登录 / 注册 ↗</button>'}</div>
+    </section>
+    <section class="island-profile-overview" aria-labelledby="islandOverviewTitle">
+      <h2 id="islandOverviewTitle">今天想接着造什么？</h2>
+      <div class="island-profile-grid">${activity.map(([icon, title, caption, label, href]) => `
+        <article class="island-profile-card">
+          <span class="island-profile-symbol" aria-hidden="true">${icon}</span>
+          <h3>${title}</h3><p>${caption}</p><a href="#/${href}">${label} <span aria-hidden="true">↗</span></a>
+        </article>`).join("")}</div>
+    </section>`;
+  $("#assetHistory").hidden = false;
+}
+
+async function openIslandPhone() {
+  openModal(`
+    <div class="island-phone-dialog">
+      <h2 id="dialogTitle">用手机号上岛</h2>
+      <p>输入手机号和短信验证码，首次验证会创建你的枣物岛账号。</p>
+      <form id="islandPhoneForm">
+        <label for="islandPhoneNumber">中国大陆手机号</label>
+        <div class="island-phone-field"><span>+86</span><input id="islandPhoneNumber" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="1[3-9][0-9]{9}" maxlength="11" required disabled placeholder="输入 11 位手机号"></div>
+        <div id="islandCodeFields" hidden>
+          <label for="islandPhoneCode">短信验证码</label>
+          <div class="island-code-field"><input id="islandPhoneCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" disabled placeholder="6 位验证码"><button type="button" class="btn btn-outline" id="islandResendCode" disabled>重新发送</button></div>
+          <button type="button" class="island-phone-change" id="islandChangePhone">更换手机号</button>
+        </div>
+        <p id="islandPhoneStatus" class="island-phone-status" role="status" aria-live="polite">正在检查短信服务…</p>
+        <button type="submit" class="btn btn-hot" disabled>获取短信验证码</button>
+      </form>
+    </div>`);
+  const form = $("#islandPhoneForm");
+  const phone = form.elements.phone, code = form.elements.code;
+  const status = form.querySelector("#islandPhoneStatus");
+  const fields = form.querySelector("#islandCodeFields");
+  const submit = form.querySelector('[type="submit"]');
+  const resend = form.querySelector("#islandResendCode");
+  let challenge = "", retryAt = 0, timer, busy = false;
+  function updateResend() {
+    clearTimeout(timer);
+    if (!form.isConnected) return;
+    const seconds = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
+    resend.disabled = busy || seconds > 0;
+    resend.textContent = seconds ? seconds + " 秒后重发" : "重新发送";
+    if (seconds) timer = setTimeout(updateResend, 250);
   }
-  const panel = document.createElement("div");
-  panel.className = "na-profile-account", panel.innerHTML = "<div><b>✳ " + safeText(member?.frogTitle || "灵感观察员") + "</b><p>" + safeText(account.method === "email" ? account.email : account.method === "phone" ? "手机号安全登录" : account.method === "wechat" ? "微信安全登录" : "Authing 安全登录") + "</p><small>" + safeText(account.method === "email" && !account.emailVerified ? "邮箱登录名尚未验证，身份以账号密码确认" : "已通过登录服务验证") + '</small><div class="na-private-facts">' + (member?.birthday ? "🎂 " + safeText(member.birthday) + " · " + member.age + " 岁（仅自己可见）" : "🎂 生日可以稍后补充") + (member?.interests?.length ? "<br>灵感口味：" + safeText(member.interests.join(" · ")) : "") + '</div></div><button type="button" data-na-logout>退出当前账号</button>', root.querySelector(".nf-profile-hero")?.after(panel);
-  const note = document.querySelector("#nfProfileActivity .nf-profile-note");
-  note && (note.firstChild.textContent = "账号下的公开作品、帖子和共创支持可随登录恢复。收藏仍保存在当前浏览器。 ");
-}
-function naEnhanceProfileForm() {
-  const form = document.getElementById("nfProfileForm"), member = njConfiguration?.member;
-  if (!form || form.querySelector(".na-profile-extra")) return;
-  const extra = document.createElement("div");
-  extra.className = "na-profile-extra", extra.innerHTML = '<h3>给你的蛙籍加点个性</h3><div class="na-form-row"><div class="nj-field"><label for="naBirthday">出生日期（选填）</label><input id="naBirthday" name="birthday" type="date" max="' + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + '" value="' + safeText(member.birthday || "") + '"><div class="na-profile-age" id="naAgeHint">年龄根据生日自动计算，仅自己可见。</div></div><div class="nj-field"><label for="naCity">常驻城市（选填）</label><input id="naCity" name="city" maxlength="50" placeholder="比如：杭州" value="' + safeText(member.city || "") + '"></div></div><div class="nj-field"><label for="naFrogTitle">我的枣友会称号</label><select id="naFrogTitle" name="frogTitle">' + ["灵感观察员", "脑洞发电机", "摸鱼设计师", "打印小匠", "奶蛙收藏家"].map((title) => "<option " + (member.frogTitle === title ? "selected" : "") + ">" + title + "</option>").join("") + '</select></div><div class="nj-field"><label>我的灵感口味（最多 5 项）</label><div class="na-interests">' + ["二创", "3D打印", "校园", "潮玩", "摄影", "插画", "手作"].map((item) => '<label><input type="checkbox" name="interests" value="' + item + '" ' + (member.interests?.includes(item) ? "checked" : "") + ">" + item + "</label>").join("") + '</div></div><p class="na-profile-note">生日、年龄和城市仅用于个人资料页，不会随帖子或公开作品展示。不填也能正常使用。</p>', form.querySelector("button[type=submit]").before(extra), document.getElementById("naBirthday").oninput = (event) => {
-    const date = /* @__PURE__ */ new Date(event.target.value + "T00:00:00Z"), now = /* @__PURE__ */ new Date();
-    let age = now.getUTCFullYear() - date.getUTCFullYear();
-    (now.getUTCMonth() < date.getUTCMonth() || now.getUTCMonth() === date.getUTCMonth() && now.getUTCDate() < date.getUTCDate()) && age--, document.getElementById("naAgeHint").textContent = Number.isFinite(age) && age >= 0 ? "🎂 你的蛙籍年龄：" + age + " 岁 · 仅自己可见" : "生日可以留空，仅自己可见。";
-  };
-}
-function setupAccount() {
-  if (naInitialized) return;
-  naInitialized = true, window.NaiwaAccount.ready = naRefresh().catch(() => (naNav(), null)), clubJoin = async function(after) {
-    if (await window.NaiwaAccount.ready, window.NaiwaAccount.current) {
-      if (await njConfig(), after) return after();
-      location.hash = "#/profile";
-      return;
-    }
-    naOpen("email", after);
-  }, clubRequireMember = async function(after) {
+  async function submitPhone(verify) {
+    if (busy || !phone.checkValidity()) return;
+    busy = submit.disabled = resend.disabled = true;
+    status.textContent = verify ? "正在核对验证码…" : "正在派送短信…";
     try {
-      return await naRefresh(), await njConfig(), window.NaiwaAccount.current && njConfiguration?.member?.account ? (await after(), true) : (naOpen("email", after), false);
+      if (verify) {
+        const result = await islandAccountRequest("verify", { phone: phone.value, code: code.value, challenge });
+        setIslandAccountToken(result.token);
+        updateIslandAccount(result.account);
+        if (form.isConnected) closeModal();
+        location.hash = "#/profile";
+        toast("登录成功，来接着造吧！");
+      } else {
+        const result = await islandAccountRequest("send", { phone: phone.value });
+        if (!form.isConnected) return;
+        challenge = result.challenge;
+        retryAt = Date.now() + result.retryAfter * 1000;
+        phone.readOnly = true;
+        fields.hidden = false;
+        code.disabled = false;
+        code.required = true;
+        code.value = "";
+        submit.textContent = "验证并登录";
+        status.textContent = "验证码已发送，" + Math.ceil(result.expiresIn / 60) + " 分钟内有效。";
+        code.focus();
+      }
     } catch (error) {
-      return toast(error.message), false;
+      status.textContent = error.message;
+    } finally {
+      busy = submit.disabled = false;
+      updateResend();
     }
-  };
-  const previousClose = closeModal;
-  closeModal = function() {
-    return document.querySelector(".na-login-tabs") && (naNext = null), previousClose();
-  };
-  const previousProfile = nfRenderProfile;
-  nfRenderProfile = async function() {
-    await window.NaiwaAccount.ready, await previousProfile(), location.hash === "#/profile" && naProfileExtra();
-  };
-  const previousEdit = nfEditProfile;
-  nfEditProfile = function() {
-    previousEdit(), naEnhanceProfileForm();
-  }, document.addEventListener("click", (event) => {
-    event.target.closest("[data-na-login]") && naOpen("email"), event.target.closest("[data-na-logout]") && naLogout();
-  }), window.NaiwaAccount.ready.then(() => {
-    location.hash === "#/profile" && nfRenderProfile(), new URLSearchParams(location.search).get("login") === "failed" && (naOpen("email"), document.getElementById("naAuthStatus").textContent = "上次第三方登录未完成，请重试，或使用邮箱账号。");
+  }
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    void submitPhone(Boolean(challenge));
+  });
+  resend.addEventListener("click", () => void submitPhone(false));
+  form.querySelector("#islandChangePhone").addEventListener("click", () => {
+    if (busy) return;
+    challenge = "";
+    fields.hidden = code.disabled = true;
+    code.required = phone.readOnly = false;
+    submit.textContent = "获取短信验证码";
+    status.textContent = "";
+    phone.focus();
+  });
+  try {
+    const { phoneReady } = await refreshIslandAccount();
+    if (!form.isConnected) return;
+    phone.disabled = submit.disabled = !phoneReady;
+    status.textContent = phoneReady ? "" : "手机号验证还在筹备，先逛逛枣物岛吧。";
+    if (phoneReady) phone.focus();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+function editIslandNickname() {
+  const account = window.NaiwaAccount.current;
+  if (!account) return;
+  openModal(`<div class="island-phone-dialog"><h2 id="dialogTitle">换个岛上昵称</h2>
+    <form id="islandNicknameForm"><label for="islandNicknameInput">昵称</label>
+    <input id="islandNicknameInput" name="nickname" required maxlength="20">
+    <p class="island-phone-status" role="status"></p><button class="btn btn-hot">保存昵称</button></form></div>`);
+  const form = $("#islandNicknameForm");
+  form.elements.nickname.value = account.nickname;
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try {
+      const result = await islandAccountRequest("nickname", { nickname: form.elements.nickname.value });
+      if (window.NaiwaAccount.current?.id !== account.id) return;
+      updateIslandAccount(result.account);
+      if (form.isConnected) closeModal();
+      toast("昵称改好了！");
+    } catch (error) {
+      form.querySelector('[role="status"]').textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
   });
 }
+
+async function logoutIslandAccount(button) {
+  button.disabled = true;
+  try {
+    await islandAccountRequest("logout", {});
+  } catch (error) {
+    if (error.status !== 401) {
+      button.disabled = false;
+      toast(error.message);
+      return;
+    }
+  }
+  setIslandAccountToken("");
+  updateIslandAccount(null);
+  toast("已退出登录，可以继续逛岛。");
+}
+
+function setupAccount() {
+  if (islandAccountToken) window.NaiwaAccount.ready = refreshIslandAccount(true).catch(() => null);
+  document.addEventListener("click", event => {
+    const button = event.target.closest("[data-island-account]");
+    if (!button) return;
+    if (button.dataset.islandAccount === "phone") void openIslandPhone();
+    if (button.dataset.islandAccount === "nickname") editIslandNickname();
+    if (button.dataset.islandAccount === "logout") void logoutIslandAccount(button);
+  });
+  const previousJoin = clubJoin;
+  clubJoin = async function (...args) {
+    await window.NaiwaAccount.ready;
+    if (!window.NaiwaAccount.current) return openIslandPhone();
+    return previousJoin(...args);
+  };
+  if (location.hash === "#/profile") renderIslandProfile();
+}
+
 let assetDB, assetLimit = 6, assetRenderSequence = 0, assetViewOwner = null;
 const assetPreviewURLs = [], assetOwner = () => window.NaiwaAccount?.current?.id || "guest";
 function assetOpen() {
@@ -2177,22 +2596,13 @@ async function assetRender() {
     const owner = assetOwner(), all = await assetAll(owner);
     if (sequence !== assetRenderSequence || owner !== assetOwner()) return;
     const items = all;
-    clear(), assetViewOwner = owner, root.append(...items.slice(0, assetLimit).map(assetCard)), status.textContent = items.length ? "" : "还没有创作记录。生成二创图或 3D 模型后，会在这里出现。", more.hidden = items.length <= assetLimit;
+    clear(), assetViewOwner = owner, root.append(...items.slice(0, assetLimit).map(assetCard)), status.textContent = items.length ? "" : "造物间还有位置。生成或导入图片和模型后，来这里找它们。", more.hidden = items.length <= assetLimit;
   } catch {
     if (sequence !== assetRenderSequence) return;
     clear(), more.hidden = true, status.textContent = "当前无法读取创作记录，请刷新重试。";
   }
 }
 function setupAssets() {
-  const previousLogin = naOpen;
-  naOpen = function(...args) {
-    previousLogin(...args);
-    const form = $("#naAuthForm");
-    if (form && !form.elements.nickname) {
-      const button = document.createElement("button");
-      button.type = "button", button.className = "na-auth-switch", button.textContent = "忘记密码？邮箱验证码找回", button.onclick = assetForgot, form.after(button);
-    }
-  };
   const previousImport = setupModelViewer;
   setupModelViewer = async function(files, options) {
     const owner = assetOwner(), model = await previousImport(files, options);
@@ -2220,28 +2630,14 @@ function setupAssets() {
   }, $("#assetMore").onclick = () => {
     assetLimit += 6, assetRender();
   }, window.addEventListener("hashchange", () => void assetRender()), window.addEventListener("naiwa-account-change", () => void assetRender()), window.NaiwaAccount.ready.then(async () => {
-    if (assetRender(), location.hash !== "#/print" || modelBusy || luxJob?.status === "pending" || window.NaiwaModel?.ready) return;
+    
+    assetRender();
+    if (location.hash !== "#/print") return;
+    await wsRestoreExisting();
+    if (location.hash !== "#/print" || modelBusy || luxJob?.status === "pending" || window.NaiwaModel?.ready) return;
     const owner = assetOwner(), last = (await assetAll(owner)).find((record) => record.type === "model");
     last && location.hash === "#/print" && !modelBusy && !window.NaiwaModel?.ready && await assetLoad(last);
   }).catch(() => {
   });
 }
-function assetForgot() {
-  openModal('<h2 id="dialogTitle">找回奶蛙账号密码</h2><form id="assetReset" class="nj-form"><label>注册邮箱<input type="email" name="email" required></label><button type="button" class="btn btn-outline" id="resetSend">发送邮箱验证码</button><label>邮箱验证码<input name="code" inputmode="numeric" maxlength="6" required></label><label>新密码<input type="password" name="password" minlength="12" maxlength="128" required></label><button class="btn btn-hot">验证并修改密码</button><p id="resetMessage" role="status"></p></form>');
-  const f = document.getElementById("assetReset"), m = document.getElementById("resetMessage");
-  document.getElementById("resetSend").onclick = async () => {
-    try {
-      const d = await naRequest("reset-request", { email: f.email.value });
-      m.textContent = d.message;
-    } catch (e) {
-      m.textContent = e.message;
-    }
-  }, f.onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await naRequest("reset-confirm", { email: f.email.value, code: f.code.value, password: f.password.value }), naOpen("email"), toast("密码已更新，请重新登录。");
-    } catch (error) {
-      m.textContent = error.message;
-    }
-  };
-}
+

@@ -1,0 +1,130 @@
+.island-profile {
+  display: grid;
+  gap: 20px;
+  max-width: 1260px;
+}
+
+.island-profile-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(16px, 3vw, 36px);
+  align-items: center;
+  padding: clamp(22px, 4vw, 52px);
+  border: 1px solid #efcc9c;
+  border-radius: 28px;
+  background: linear-gradient(110deg, #ffe8aa, #fff4df 66%, #ffe3cc);
+}
+
+.island-profile-avatar {
+  width: clamp(76px, 10vw, 120px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 5px solid #fff8e9;
+  border-radius: 50%;
+  box-shadow: 0 8px 18px #b3774726;
+}
+
+.island-profile-intro h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 48px);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.island-profile-intro p,
+.island-profile-section p {
+  margin: 0;
+  color: #765745;
+}
+
+.island-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.island-profile-overview { margin-top: 28px; }
+.island-profile-overview h2,
+.island-profile-section h2 { margin: 0; font-size: clamp(20px, 3vw, 26px); }
+.island-profile-section p { margin-top: 4px; font-size: 14px; }
+
+.island-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 13px;
+}
+
+.island-profile-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 13px;
+  padding: 19px;
+  border: 1px solid #efdbca;
+  border-radius: 20px;
+  background: #fffaf4;
+}
+
+.island-profile-card h3 { margin: 0; font-size: 18px; }
+.island-profile-card p { grid-column: 2; margin: 0; align-self: start; color: #765745; font-size: 14px; }
+.island-profile-card a { grid-column: 2; justify-self: start; color: #874127; font-weight: 700; font-size: 14px; padding: 2px 0; }
+.island-profile-card a:hover { text-decoration: underline; }
+.island-profile-symbol {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+  background: #ffde95;
+  color: #68432e;
+  font-size: 22px;
+}
+.island-profile-section { margin-bottom: 10px; }
+
+.island-phone-dialog { max-width: 520px; margin-inline: auto; padding: 10px 2px; }
+.island-phone-dialog h2 { margin: 0 0 10px; }
+.island-phone-dialog p { color: #765745; margin: 0 0 14px; }
+.island-phone-dialog form > label,
+.island-phone-dialog #islandCodeFields > label { display: block; margin: 14px 0 7px; font-size: 14px; font-weight: 700; }
+.island-phone-dialog input {
+  min-width: 0;
+  width: 100%;
+  padding: 12px 14px;
+  background: #fffdfa;
+  border: 1px solid #d3a784;
+  border-radius: 12px;
+  color: #54352a;
+  font: inherit;
+}
+.island-phone-dialog input:focus-visible { outline: 2px solid #af5835; outline-offset: 2px; }
+.island-phone-field,
+.island-code-field { display: flex; align-items: center; gap: 8px; }
+.island-phone-field span {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffedcf;
+  font-weight: 700;
+}
+.island-phone-change { margin-top: 7px; color: #874127; text-decoration: underline; padding: 0; background: none; border: 0; }
+.island-code-field button { flex: 0 0 auto; padding-inline: 12px; font-size: 13px; }
+.island-phone-status { min-height: 1.4em; margin: 10px 0 !important; font-size: 14px; }
+.island-phone-dialog input:disabled,
+.island-phone-dialog button:disabled { opacity: .58; cursor: default; }
+
+@media (max-width: 870px) {
+  .island-profile-hero { grid-template-columns: auto minmax(0, 1fr); }
+  .island-profile-actions { grid-column: 2; }
+}
+
+@media (max-width: 620px) {
+  .island-profile-grid { grid-template-columns: 1fr; }
+  .island-profile-hero { gap: 13px; padding: 18px; }
+  .island-profile-actions { grid-column: 1 / -1; }
+  .island-profile-actions .btn { width: auto; min-height: 44px; }
+  .island-profile-overview { margin-top: 22px; }
+}

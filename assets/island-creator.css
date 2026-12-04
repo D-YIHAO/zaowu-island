@@ -1,0 +1,60 @@
+#page-create [hidden] { display: none !important; }
+
+.island-inspired {
+  margin: 18px 0 14px;
+  padding: 16px;
+  border: 1px solid #ebcaa9;
+  border-radius: 18px;
+  background: #fff8ed;
+}
+.island-inspired p { margin: 8px 0; font-size: 13px; overflow-wrap: anywhere; }
+.island-inspired label { display: block; margin: 12px 0 7px; font-weight: 700; }
+.island-inspired-actions { display: flex; align-items: center; gap: 10px; }
+.island-inspired textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 10px;
+  color: #503227;
+  border: 1px solid #e8be9d;
+  border-radius: 12px;
+  background: #fffdf7;
+  resize: vertical;
+}
+.island-source-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  height: 100%;
+  width: 100%;
+}
+.island-source-pair.has-style { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.island-source-pair figure {
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+#page-create .island-source-pair img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#page-create .fusion-card-image { position: relative; }
+#page-create .fusion-corner:not([hidden]) { display: inline-flex !important; }
+#page-create #fusionLoading {
+  gap: 10px;
+  text-align: center;
+  padding: 22px;
+}
+#fusionLoading progress {
+  width: min(200px, 70%);
+  height: 10px;
+  accent-color: #df653e;
+}
+@media (max-width: 680px) {
+  #page-create .fusion-card-image { min-height: 220px; }
+  #page-create .fusion-actions { align-items: stretch; }
+  #page-create .fusion-actions > * { min-height: 44px; }
+  .island-inspired { padding: 13px; }
+  .island-inspired textarea { font-size: 16px; }
+}
