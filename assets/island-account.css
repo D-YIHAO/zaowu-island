@@ -1,140 +1,108 @@
 .island-profile {
   display: grid;
-  gap: 20px;
+  gap: clamp(14px, 2vw, 24px);
   max-width: 1260px;
+  padding-top: clamp(20px, 3vw, 36px);
 }
 
 .island-profile-hero {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #ecd5b7;
+  border-radius: 24px;
+  background: linear-gradient(105deg, #fff1d1, #fffbf5 58%, #fff5e7);
+}
+
+.island-profile-identity {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: clamp(16px, 3vw, 36px);
+  gap: clamp(12px, 2vw, 22px);
   align-items: center;
-  padding: clamp(22px, 4vw, 52px);
-  border: 1px solid #efcc9c;
-  border-radius: 28px;
-  background: linear-gradient(110deg, #ffe8aa, #fff4df 66%, #ffe3cc);
 }
 
 .island-profile-avatar {
-  width: clamp(76px, 10vw, 120px);
+  display: block;
+  width: clamp(56px, 8vw, 88px);
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border: 5px solid #fff8e9;
+  border: 4px solid #fffdf8;
   border-radius: 50%;
   box-shadow: 0 8px 18px #b3774726;
 }
 
 .island-profile-intro h1 {
-  margin: 0 0 8px;
-  font-size: clamp(26px, 4vw, 48px);
-  line-height: 1.18;
+  margin: 4px 0;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
-.island-profile-intro p,
+.island-profile-tag {
+  display: inline-block;
+  margin: 0;
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: #ffe7b4;
+  color: #654329;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.island-profile-note,
 .island-profile-section p {
   margin: 0;
   color: #765745;
+  font-size: 14px;
 }
 
 .island-profile-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
 }
 
 .island-header-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
   flex: 0 0 auto;
   min-height: 44px;
-  padding: 6px 9px;
+  padding: 0 9px;
   border: 0;
   border-radius: 12px;
   color: #63402e;
   background: transparent;
   font: inherit;
   font-size: 14px;
+  line-height: 1;
   font-weight: 750;
   white-space: nowrap;
 }
 
 .island-header-login[hidden] { display: none; }
 .island-header-login:hover { background: #fff0d9; }
+.nav-actions .nj-account { display: flex; align-items: center; }
 
 .island-profile-details {
-  margin-top: 19px;
-  padding: clamp(16px, 3vw, 28px);
-  border: 1px solid #efdbca;
-  border-radius: 23px;
-  background: #fffaf4;
-}
-
-.island-profile-details header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.island-profile-details h2 { margin: 0; font-size: clamp(20px, 3vw, 26px); }
-.island-profile-details p { margin: 4px 0 0; color: #765745; font-size: 14px; }
-.island-profile-details .btn { flex: 0 0 auto; min-height: 44px; }
-
-.island-profile-details dl {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  margin: 16px 0 0;
+  margin: 20px 0 0;
+  border-top: 1px solid #eddec9;
+  padding-top: 12px;
 }
 
-.island-profile-details dl div {
+.island-profile-details div {
   display: grid;
-  gap: 5px;
-  padding: 13px 14px;
-  border: 1px solid #f0e2d3;
-  border-radius: 13px;
+  gap: 1px;
 }
 
 .island-profile-details dt { color: #765745; font-size: 13px; }
-.island-profile-details dd { margin: 0; overflow-wrap: anywhere; font-weight: 750; }
-
-.island-profile-overview { margin-top: 28px; }
-.island-profile-overview h2,
+.island-profile-details dd { margin: 0; overflow-wrap: anywhere; font-weight: 750; font-size: 14px; }
 .island-profile-section h2 { margin: 0; font-size: clamp(20px, 3vw, 26px); }
 .island-profile-section p { margin-top: 4px; font-size: 14px; }
-
-.island-profile-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 13px;
-}
-
-.island-profile-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 13px;
-  padding: 19px;
-  border: 1px solid #efdbca;
-  border-radius: 20px;
-  background: #fffaf4;
-}
-
-.island-profile-card h3 { margin: 0; font-size: 18px; }
-.island-profile-card p { grid-column: 2; margin: 0; align-self: start; color: #765745; font-size: 14px; }
-.island-profile-card a { grid-column: 2; justify-self: start; color: #874127; font-weight: 700; font-size: 14px; padding: 2px 0; }
-.island-profile-card a:hover { text-decoration: underline; }
-.island-profile-symbol {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
-  border-radius: 13px;
-  background: #ffde95;
-  color: #68432e;
-  font-size: 22px;
-}
 .island-profile-section { margin-bottom: 10px; }
 
 .island-phone-dialog { max-width: 520px; margin-inline: auto; padding: 10px 2px; }
@@ -168,6 +136,22 @@
 .island-phone-status { min-height: 1.4em; margin: 10px 0 !important; font-size: 14px; }
 .island-phone-dialog input:disabled,
 .island-phone-dialog button:disabled { opacity: .58; cursor: default; }
+
+.island-avatar-editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 16px 0 18px;
+}
+
+.island-edit-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 750; }
+.island-avatar-actions,
+.island-profile-edit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.island-avatar-actions .btn { min-height: 44px; padding: 6px 11px; font-size: 13px; }
+.island-profile-edit label small { color: #765745; font-weight: 400; }
+.island-profile-edit-actions { justify-content: flex-end; }
+.island-profile-edit-actions .btn { min-height: 44px; }
 
 .dialog:has(.island-auth-dialog) {
   width: min(810px, 100%);
@@ -252,19 +236,13 @@
 .island-auth-links button:hover { text-decoration: underline; }
 .island-auth-notice { margin: 0 !important; text-align: center; font-size: 12px !important; }
 
-@media (max-width: 870px) {
-  .island-profile-hero { grid-template-columns: auto minmax(0, 1fr); }
-  .island-profile-actions { grid-column: 2; }
-}
-
 @media (max-width: 620px) {
-  .island-profile-grid { grid-template-columns: 1fr; }
-  .island-profile-hero { gap: 13px; padding: 18px; }
-  .island-profile-actions { grid-column: 1 / -1; }
-  .island-profile-actions .btn { width: auto; min-height: 44px; }
-  .island-profile-overview { margin-top: 22px; }
-  .island-profile-details dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .island-profile-details dl div { padding: 10px; }
+  .island-profile-identity { grid-template-columns: auto minmax(0, 1fr); }
+  .island-profile-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .island-profile-actions .btn { min-height: 44px; }
+  .island-profile-details { gap: 7px; margin-top: 14px; }
+  .island-profile-details dt { font-size: 12px; }
+  .island-profile-edit input { font-size: 16px; }
   .island-auth-dialog { grid-template-columns: minmax(0, 1fr); }
   .island-auth-brand {
     flex-direction: row;
@@ -281,4 +259,12 @@
   .island-auth-panel { padding: 12px 16px 17px; }
   .island-auth-panel input { font-size: 16px; }
   .island-header-login { padding-inline: 7px; }
+}
+
+@media (max-width: 360px) {
+  .nav:has(.island-header-login) { gap: 4px; }
+  .nav:has(.island-header-login) .brand { gap: 7px; }
+  .nav:has(.island-header-login) .brand-word small { letter-spacing: 1px; }
+  .nav .nav-actions { gap: 4px; }
+  .island-header-login { padding-inline: 5px; font-size: 12px; }
 }
