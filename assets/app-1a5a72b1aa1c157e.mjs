@@ -1,6 +1,5 @@
 window.__NAIWA_MODEL_MODULE_DATA__ = "/zaowu-island/assets/model-viewer-8f615f7a78efb72a.mjs";
-const CHARACTERS = [{"id":"goku","name":"橘星巡航员","short":"橘星巡航员","theme":"太空萌宠","type":"萌宠","image":"/zaowu-island/assets/orbit-cat.webp","bg":"#ffe9d0","label":"出舱摸鱼","desc":"出发前先伸个懒腰，今天的任务是去月球晒太阳！","detail":"软乎乎的橘猫穿上太空服，保留圆耳朵和胖爪子。"}, {"id":"sailor","name":"星星口袋","short":"星星口袋","theme":"桌面小物","type":"小物","image":"/zaowu-island/assets/star-pocket.webp","bg":"#f7dbf4","label":"灵感闪闪","desc":"捡到一颗软乎乎的星星，刚好够装进今天的口袋。","detail":"圆边星星配手写色卡，给桌面留一点发呆的地方。"}, {"id":"ultra","name":"信号小机灵","short":"信号小机灵","theme":"复古科幻","type":"科幻","image":"/zaowu-island/assets/signal-robot.webp","bg":"#dae9f5","label":"信号满格","desc":"信号满格，收到！今天负责给岛上每个新脑洞报到。","detail":"奶油色躯干、紫色头盔，再配一根橘色的小天线。"}, {"id":"sakura","name":"口袋云怪","short":"口袋云怪","theme":"原创小怪兽","type":"原创","image":"/zaowu-island/assets/cloud-monster.webp","bg":"#e9e9d5","label":"溜达中","desc":"挎好小包就出门，今天的云有点像棉花糖。","detail":"小小斜挎包、纽扣眼睛和云朵轮廓。"}, { id: "nezha", name: "风火小奶神", short: "哪吒奶蛙", theme: "奶蛙二创", type: "奶蛙", image: "/zaowu-island/assets/image-e15fa6f0244ae932.webp", bg: "#ffe0d5", label: "火力全开", desc: "脚踩风火轮，手持小长枪。奶蛙虽圆，气势不能输！", detail: "风火轮、红色飘带与火尖枪，把神话英雄的风格融入奶蛙圆润的身体。" }], STORE_KEY = "zaowu_island_creations_v1";
-const ISLAND_STAGE_CHARACTER = {"id":"green-hood","name":"绿衣大佬","short":"绿衣大佬","image":"/zaowu-island/assets/green-hood-front.webp","type":"多角度展示","desc":"一件青蛙连体衣，一张严肃的脸。点开可以查看四个角度。","detail":"绿色绒面连体衣、圆眼帽和紫色面部的多角度角色展示。"};
+const CHARACTERS = [{"id":"spider-frog","name":"蜘蛛蛙","type":"蛛网","theme":"绿衣小队","bg":"#e8efcb","label":"蛛网出动","desc":"红面罩一戴，小小绿衣也要去巡逻。","detail":"亮绿连体衣、圆眼帽和红色蛛网面罩。","short":"蜘蛛蛙","image":"/zaowu-island/assets/cast/spider-frog.webp","model":"/zaowu-island/assets/cast/spider-frog.glb"},{"id":"raccoon-frog","name":"绿衣浣熊","type":"浣熊","theme":"绿衣小队","bg":"#ecf0d3","label":"笑脸上线","desc":"帽子里探出一张毛茸茸的笑脸。","detail":"浣熊的毛绒面部搭配圆滚滚的亮绿蛙衣。","short":"绿衣浣熊","image":"/zaowu-island/assets/cast/raccoon-frog.webp","model":"/zaowu-island/assets/cast/raccoon-frog.glb"},{"id":"titan-frog","name":"绿衣大佬","type":"大佬","theme":"绿衣小队","bg":"#e9e8d8","label":"气势满格","desc":"紫脸再严肃，也藏不住这对大圆眼。","detail":"紫色脸部、厚实下颌和亮绿色圆眼蛙帽。","short":"绿衣大佬","image":"/zaowu-island/assets/cast/titan-frog.webp","model":"/zaowu-island/assets/cast/titan-frog.glb"},{"id":"yellow-frog","name":"原版奶蛙","type":"原版","theme":"奶蛙系列","bg":"#ffefbe","label":"原版登场","desc":"一颗圆肚皮，两只大绿眼。岛上的熟面孔回到 C 位。","detail":"原版黄色奶蛙，保留圆肚皮和俏皮的绿色眼睛。","short":"原版奶蛙","image":"/zaowu-island/assets/cast/yellow-frog.webp","model":"/zaowu-island/assets/cast/yellow-frog.glb"},{"id":"red-frog","name":"红衣奶蛙","type":"红衣","theme":"奶蛙系列","bg":"#fbe0ce","label":"热血出阵","desc":"红战衣一穿就摆好出拳姿势。","detail":"红色战衣、金色护腕和半蹲出拳的姿势。旋转预览为根据参考图制作的展示模型。","short":"红衣奶蛙","image":"/zaowu-island/assets/cast/red-frog.webp","model":"/zaowu-island/assets/cast/red-frog.glb"},{"id":"tree-frog","name":"圣诞树奶蛙","type":"圣诞","theme":"节日特别款","bg":"#e8ecd3","label":"节日快乐","desc":"顶着星星，举起两个耶，把节日穿在身上。","detail":"奶蛙穿上分层圣诞树斗篷，配金星、蝴蝶结和双手比耶。","short":"圣诞树奶蛙","image":"/zaowu-island/assets/cast/tree-frog.webp","model":"/zaowu-island/assets/cast/tree-frog.glb"}], STORE_KEY = "zaowu_island_creations_v1";
 let saved = [], selected = CHARACTERS[0], customUpload = null, fusionImage = null, fusionKind = "none", fusionBusy = false, modelBusy = false, generatedModel = null, mix = 70, vibe = "软萌英雄", gear = "标志性装备", printSize = 12, currentFilter = "all", modelUrl = null, toastTimer, frogSoundURL = null, frogSoundFileType = "audio", modelSource = "none", frogSoundPlayer = null;
 const LAUGH_DURATION = 1700;
 function playFrogSound() {
@@ -17,7 +16,7 @@ function frogClickEffect(btn) {
     return;
   }
   const name = btn.dataset.stageCharacter === "base" ? "原版奶蛙" : "英雄奶蛙";
-  btn.classList.remove("toy-croak", "toy-laugh"), btn.offsetWidth, btn.classList.add("toy-laugh"), setTimeout(() => btn.classList.remove("toy-laugh"), LAUGH_DURATION), btn.dataset.stageCharacter === "nezha" && playFrogSound();
+  btn.classList.remove("toy-croak", "toy-laugh"), btn.offsetWidth, btn.classList.add("toy-laugh"), setTimeout(() => btn.classList.remove("toy-laugh"), LAUGH_DURATION);
 }
 function setupFrogSound() {
   const picker = $("#frogSoundUpload");
@@ -79,7 +78,7 @@ function navigate() {
   $$(".page").forEach((el) => el.classList.toggle("is-active", el.id === "page-" + route)), $$(".nav-link").forEach((el) => el.classList.toggle("active", el.dataset.route === route)), $("#hamburger").setAttribute("aria-expanded", "false"), $(".nav-menu").classList.remove("open"), window.scrollTo({ top: 0, behavior: "instant" }), route === "collection" && renderCollection(), route === "create" && updatePreview(), document.title = `${{ home: "枣物岛", create: "造物改造所", collection: "我的造物收藏馆", print: "3D工坊", about: "关于枣物岛", community: "枣友会共创基地", explore: "二创广场", collaborate: "校园合作定制", shop: "实物商店", profile: "我的个人中心", topic: "枣友会讨论" }[route]} · ZAOWU ISLAND`;
 }
 function charById(id) {
-  return id === ISLAND_STAGE_CHARACTER.id ? ISLAND_STAGE_CHARACTER : CHARACTERS.find((c) => c.id === id);
+  return CHARACTERS.find((c) => c.id === id);
 }
 function cardHTML(c) {
   return `<article class="character-card" tabindex="0" role="button" data-character="${c.id}" aria-label="查看${safeText(c.short)}详情"><div class="character-img" style="--card-bg:${c.bg}"><img decoding="async"  src="${c.image}" alt="${safeText(c.short)}" loading="lazy"><span class="char-sticker">✳ ${safeText(c.label)}</span></div><div class="character-body"><h3>${safeText(c.name)}</h3><p>${safeText(c.short)} · ${safeText(c.theme)}</p><div class="character-bottom"><span>首发限定 NO.0${CHARACTERS.indexOf(c) + 1}</span><span class="round-more">↗</span></div></div></article>`;
@@ -94,27 +93,20 @@ function renderFeatured() {
   });
 }
 function openCharacterModal(c) {
-  if (c?.id === ISLAND_STAGE_CHARACTER.id) {
-    const angles = [["front", "正面"], ["right", "右侧"], ["back", "背面"], ["left", "左侧"]];
-    const art = "/zaowu-island/assets/green-hood-";
-    openModal('<span class="dialog-tag">ISLAND SHOWCASE / 角色展台</span><h2 id="dialogTitle">绿衣大佬</h2><img class="dialog-art island-angle-art" id="islandAngleArt" src="' + art + 'front.webp" alt="绿衣大佬 · 正面"><div class="dialog-actions island-angle-tabs" role="group" aria-label="查看角度">' +
-      angles.map(([id, label], index) => '<button class="btn btn-outline" type="button" data-island-angle="' + id + '" aria-pressed="' + (index === 0) + '">' + label + '</button>').join("") + '</div>');
-    for (const button of $$("[data-island-angle]")) {
-      button.onclick = () => {
-        const image = $("#islandAngleArt");
-        image.src = art + button.dataset.islandAngle + ".webp";
-        image.alt = "绿衣大佬 · " + button.textContent;
-        for (const tab of $$("[data-island-angle]")) tab.setAttribute("aria-pressed", String(tab === button));
-      };
-    }
-    return;
-  }
-  c && (openModal(`<span class="dialog-tag">✳ FIRST DROP · ${safeText(c.type)}</span><img decoding="async" loading="lazy"  class="dialog-art" src="${c.image}" alt="${safeText(c.short)}"><h2>${safeText(c.name)}</h2><p>${safeText(c.detail)}</p><p>小纸条：这些是已经制作好的角色示例。</p><div class="dialog-actions"><button class="btn btn-hot" id="modalCreate">用这个角色去魔改 ↗</button><button class="btn btn-outline" id="modalSave">♡ 加入收藏</button></div>`), $("#modalCreate").addEventListener("click", () => {
-    selectCharacter(c.id), closeModal(), location.hash = "#/create";
-  }), $("#modalSave").addEventListener("click", () => {
-    savePreset(c), closeModal();
-  }));
+  if (!c) return;
+  openModal('<span class="dialog-tag">岛上造物 · ' + safeText(c.theme) + '</span><h2 id="dialogTitle">' + safeText(c.name) + '</h2><div class="island-model-preview" id="islandCastModel"><img decoding="async" src="' + c.image + '" alt="' + safeText(c.name) + '"><p role="status">正在加载 3D 模型…</p><button type="button" class="btn btn-soft" aria-label="重置模型视角" hidden>↻ 重置视角</button></div><p>' + safeText(c.detail) + '</p><div class="dialog-actions"><button class="btn btn-hot" id="modalCreate">用这个角色去改造 ↗</button><button class="btn btn-outline" id="modalSave">♡ 加入收藏</button></div>');
+  $("#modalCreate").onclick = () => { selectCharacter(c.id); closeModal(); location.hash = "#/create"; };
+  $("#modalSave").onclick = () => { savePreset(c); closeModal(); };
+  const viewer = $("#islandCastModel");
+  import("/zaowu-island/assets/island-cast-viewer.mjs?v=zaowu-island-6")
+    .then(({ mountCastModel }) => {
+      if (viewer.isConnected && !$("#dialogBackdrop").hidden) return mountCastModel(viewer, c.model);
+    })
+    .catch(() => {
+      if (viewer.isConnected) viewer.querySelector("[role=status]").textContent = "3D 暂时无法显示，可以查看角色图。";
+    });
 }
+
 function renderCreatorOptions() {
   $("#creatorCharacters").innerHTML = CHARACTERS.map((c) => `<button type="button" title="${safeText(c.short)}" class="creator-character ${selected?.id === c.id && !customUpload ? "selected" : ""}" data-choose="${c.id}"><img decoding="async" loading="lazy"  src="${c.reference || c.image}" alt="${safeText(c.short)}"><small>${safeText(c.type)}</small></button>`).join(""), $$("[data-choose]").forEach((el) => el.addEventListener("click", () => selectCharacter(el.dataset.choose)));
 }
@@ -133,10 +125,7 @@ function updatePreview() {
   const resultImg = $("#creatorPreviewImage");
   result && resultImg.getAttribute("src") !== result && (resultImg.src = result), resultImg.hidden = !hasResult, $("#fusionEmpty").hidden = hasResult || fusionBusy, $("#fusionLoading").hidden = !fusionBusy, $("#resultBadge").hidden = !hasResult || fusionBusy, $("#resultBadge").textContent = fusionKind === "ai" ? "✦ AI实时生成" : fusionKind === "demo" ? "✦ AI融合示例" : fusionKind === "imported" ? "✦ 已导入融合图" : "✳ 预设融合图", $("#fusionStatus").textContent = fusionBusy ? "AI正在生成新形象…" : fusionKind === "ai" ? "实时AI融合 · 已生成" : fusionKind === "demo" ? "示例融合图 · 提前生成" : fusionKind === "imported" ? "外部融合图 · 已导入" : customUpload ? "等待生成 · 仅为原始参考图" : "首发融合图 · 预设示例", $("#previewCaption").textContent = fusionKind === "ai" ? "这张图片由AI根据你的参考图和奶蛙原型新生成" : fusionKind === "demo" ? "已制作的二创案例 · 预设示例" : fusionKind === "imported" ? "你导入的融合成品图" : customUpload ? "还没有融合图 · 左侧只是你的参考图片" : `${selected.short} · 已制作的融合概念图`, $("#previewName").textContent = name, $("#previewDesc").textContent = customUpload ? `参考图「${customUpload.name}」已载入。造型融合度 ${mix}% · ${vibe} · ${gear}。${fusionKind === "none" ? "请点击「AI融合生成图片」生成一个新形象。" : "融合图片已就位，可以保存、下载或继续去生成3D模型。"}` : `${selected.desc} 当前参数：造型融合度 ${mix}% · ${vibe} · ${gear}（预设图不随参数实时变化）。`, $("#mixValue").textContent = mix + "%", $("#fusionHelper").textContent = fusionBusy ? "AI生成中，实际调用时间由图像服务决定。" : fusionKind === "ai" ? "已生成新奶蛙图片！可以下载PNG图片或保存在收藏馆。下一步可在 3D 工坊生成模型。" : fusionKind === "demo" ? "可以下载当前案例，也可以调整设定，再生成一个新的二创形象。" : fusionKind === "imported" ? "已导入你准备好的融合图片，网站没有将此图冒充为实时AI生成。" : customUpload ? "图片上传成功。点击「AI融合生成图片」，会按照你的参考图和奶蛙设定生成新的二创形象。" : "当前展示的是已经完成的概念图。想亲手体验出图流程？上传参考图，或点击左侧「先玩一下」。", $("#generateFusion").disabled = fusionBusy, $("#generateFusion").textContent = fusionBusy ? "✳ 正在生成中..." : "✦ 生成我的角色二创图", $("#downloadFusion").disabled = !hasResult || fusionBusy, $("#saveCreation").textContent = customUpload && !hasResult ? "♡ 保存设计草案" : "♡ 保存融合图到收藏馆", $("#fusionResultWrap").classList.toggle("is-empty", !hasResult);
 }
-function useLuffyExample() {
-  selectCharacter("nezha");
-  toast("奶蛙二创示例已载入，可以查看参考图和成品。");
-}
+function useLuffyExample() { selectCharacter("raccoon-frog"); toast("绿衣浣熊示例已载入。"); }
 async function toDataURI(blob) {
   return await new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -666,7 +655,7 @@ function setupHeroStage() {
     }), btn.addEventListener("focus", () => {
       label.textContent = char ? char.name : "奶蛙 · 原始形态", detail2.textContent = char ? char.desc : "所有神奇变身，都从这只圆滚滚的奶蛙开始。";
     }), btn.addEventListener("click", () => {
-      frogClickEffect(btn), char ? setTimeout(() => openCharacterModal(char), char.id === "nezha" ? 1750 : 220) : label.textContent = "原版奶蛙：变身前也很可爱";
+      frogClickEffect(btn), char ? setTimeout(() => openCharacterModal(char), 185) : label.textContent = "原版奶蛙：变身前也很可爱";
     }), btn.addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch") return;
       const box = btn.getBoundingClientRect(), x = (e.clientX - box.left) / box.width - 0.5, y = (e.clientY - box.top) / box.height - 0.5;
@@ -696,7 +685,7 @@ async function setupModelViewer(files, { fromAsset = false } = {}) {
 }
 function init() {
   document.addEventListener("island:download-error", () => toast("模型暂时下载失败，请稍后重试。"));
-  saved = readSaved(), updateCounts(), renderFeatured(), selectCharacter("ultra"), renderCollection(), window.addEventListener("hashchange", navigate), navigate(), $("#hamburger").onclick = () => {
+  saved = readSaved(), updateCounts(), renderFeatured(), selectCharacter("raccoon-frog"), renderCollection(), window.addEventListener("hashchange", navigate), navigate(), $("#hamburger").onclick = () => {
     let b = $(".nav-menu").classList.toggle("open");
     $("#hamburger").setAttribute("aria-expanded", String(b));
   }, $("#quickCollection").onclick = () => location.hash = "#/collection", $("#shuffleFeatured").onclick = () => {
@@ -708,7 +697,7 @@ function init() {
   }), setupChips("gearChips", (x) => {
     gear = x;
   }), $("#customName").addEventListener("input", updatePreview), $("#randomName").onclick = randomName, $("#randomLook").onclick = () => {
-    selectCharacter(CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)].id), toast("咕噜！随机变出一只奶蛙");
+    selectCharacter(CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)].id), toast("咕噜！看看这位岛民的新造型");
   }, $("#referenceUpload").addEventListener("change", (event) => {
     uxLoadReference(event.target.files?.[0]);
   }), $("#useLuffyExample").onclick = useLuffyExample, $("#generateFusion").onclick = generateFusion, $("#generatedImageUpload").addEventListener("change", async (e) => {
@@ -748,10 +737,10 @@ document.readyState !== "complete" ? document.addEventListener("DOMContentLoaded
 function setupOriginalNaiwaVideo() {
   const button = document.querySelector(".stage-toy.toy-center"), video = document.getElementById("naiwaOriginalVideo"), canvas = document.getElementById("naiwaOriginalCanvas");
   if (!button || !video || !canvas) return;
-  const label = button.querySelector("small"), crop = { x: 75, y: 145, width: 590, height: 825 };
+  const label = $("#islandFrogSound"), crop = { x: 75, y: 145, width: 590, height: 825 };
   let fast = true, loaded = false, ready = false, inView = false, hasClicked = false, looping = false, frameCallback = null, lastDraw = 0, context, visited, queue;
   function resetLabel() {
-    button.classList.toggle("is-original-speaking", !video.muted), button.setAttribute("aria-pressed", String(!video.muted)), button.setAttribute("aria-label", video.muted ? "奶蛙原视频动作，点击打开声音" : "奶蛙原视频动作，点击关闭声音"), label.textContent = video.muted ? "♫ 声音已关闭 · 点击打开" : "♫ 原声已打开 · 点击关闭";
+    button.classList.toggle("is-original-speaking", !video.muted), label.setAttribute("aria-pressed", String(!video.muted)), label.textContent = video.muted ? "♫ 播放奶蛙原声" : "♫ 关闭奶蛙原声";
   }
   function visible() {
     return !document.hidden && inView && (!location.hash || location.hash === "#/home" || location.hash === "#") && document.getElementById("dialogBackdrop").hidden;
@@ -844,7 +833,7 @@ function setupOriginalNaiwaVideo() {
     return fast ? video.duration : 14.35;
   }, get mode() {
     return fast ? "native-alpha" : "small-canvas-fallback";
-  } }, resetLabel();
+  } }, label.onclick = playWithSound, resetLabel();
 }
 async function njPublishImage(source) {
   let image;
@@ -861,7 +850,7 @@ async function njConfig() {
   return window.njLuxSetup && await window.njLuxSetup, njConfiguration = await njAPI("config"), njConfiguration;
 }
 function njArtwork(id) {
-  return charById(id)?.image || "/zaowu-island/assets/jujube-avatar.webp";
+  return charById(id)?.image || "/zaowu-island/assets/cast/avatar.webp";
 }
 function njLoadArt() {
   document.querySelectorAll(".page.is-active img[data-nj-art]").forEach((image) => {
@@ -876,7 +865,7 @@ function njAllWorks() {
   return [...njPublicWorks, ...CHARACTERS.map((item) => ({ ...item, title: item.name, official: true }))];
 }
 function njRenderGallery() {
-  const list = njAllWorks().filter((item) => njFilter === "all" || njFilter === "members" && !item.official || njFilter === "official" && item.official || njFilter === "campus" && (item.id === "sakura" || item.category === "campus"));
+  const list = njAllWorks().filter((item) => njFilter === "all" || njFilter === "members" && !item.official || njFilter === "official" && item.official || njFilter === "campus" && (item.id === "tree-frog" || item.category === "campus"));
   document.getElementById("njGallery").innerHTML = list.length ? list.map(njWorkCard).join("") : '<div class="nj-empty"><b>这里，给你的脑洞留了个位置。</b><p>暂时还没有成员发布二创。创作后即可自愿公开分享。</p><button class="btn btn-hot" data-nj-action="submit">投稿我的作品 ↗</button></div>';
 }
 function njCurrentWork() {
@@ -1026,7 +1015,7 @@ function setupCommunity() {
     link && (event.preventDefault(), document.getElementById(link.dataset.njScroll)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   });
   const picks = document.getElementById("njCommunityPicks");
-  picks.innerHTML = ["sakura", "nezha", "sailor"].map((id) => {
+  picks.innerHTML = ["raccoon-frog", "titan-frog", "tree-frog"].map((id) => {
     const c = charById(id);
     return njWorkCard({ ...c, title: c.name, official: true });
   }).join(""), document.addEventListener("click", (event) => {
@@ -1109,7 +1098,7 @@ function clubRenderGallery() {
     return;
   }
   let works = [...clubSeed ? [clubSeed] : [], ...njPublicWorks], official = CHARACTERS.map((item) => ({ ...item, title: item.name, official: true }));
-  njFilter === "supported" && (works = works.filter((item) => item.mine?.supported), official = []), njFilter === "members" && (works = works.filter((item) => !item.isSeed), official = []), njFilter === "official" && (works = works.filter((item) => item.isSeed)), njFilter === "campus" && (works = works.filter((item) => item.category === "campus"), official = official.filter((item) => item.id === "sakura")), njFilter === "crowd" && (works = works.filter((item) => item.campaign?.stage !== "listed" && item.campaign?.stage !== "paused"), official = []);
+  njFilter === "supported" && (works = works.filter((item) => item.mine?.supported), official = []), njFilter === "members" && (works = works.filter((item) => !item.isSeed), official = []), njFilter === "official" && (works = works.filter((item) => item.isSeed)), njFilter === "campus" && (works = works.filter((item) => item.category === "campus"), official = official.filter((item) => item.id === "tree-frog")), njFilter === "crowd" && (works = works.filter((item) => item.campaign?.stage !== "listed" && item.campaign?.stage !== "paused"), official = []);
   const html = works.map(clubCard).join("") + official.map(clubOriginalCard).join("");
   document.getElementById("njGallery").innerHTML = html || `<div class="nj-empty"><b>${njFilter === "members" ? "等你的作品，来点亮这里。" : "这里正在等待新的共创。"}</b><p>成员自由发布二创，作品直接公开。点赞、评分和支持都来自真实站内互动。</p><button class="btn btn-hot" data-nj-action="submit">发布我的作品 ↗</button></div>`, document.querySelectorAll("[data-nj-filter]").forEach((button) => button.classList.toggle("active", button.dataset.njFilter === njFilter));
 }
@@ -1365,7 +1354,7 @@ function nfRenderProfileTab() {
 function nfEditProfile() {
   const member = njConfiguration.member;
   let chosen = member.avatarPreset || "base", avatar = member.avatar || "";
-  openModal(`<span class="dialog-tag">MY CREATOR PROFILE</span><h2 id="dialogTitle">让大家认识你。</h2><form id="nfProfileForm" class="nj-form"><img decoding="async" loading="lazy"  id="nfAvatarPreview" class="nf-profile-preview" src="${safeText(nfAvatar(member))}" alt="头像预览"><span class="nj-form-note">选一只奶蛙作为头像，或上传自己的图片。</span><div class="nf-avatar-picker">${["base", "nezha", "goku", "sailor", "ultra", "sakura"].map((id) => `<button type="button" data-profile-avatar="${id}" class="${chosen === id && !avatar ? "active" : ""}" aria-label="选择${id}头像"><img decoding="async" loading="lazy"  src="${safeText(njArtwork(id))}" alt="枣物岛头像"></button>`).join("")}</div><div class="nj-field"><label for="nfAvatarFile">上传头像（选填）</label><input id="nfAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="nj-field"><label for="nfNickname">公开昵称 *</label><input id="nfNickname" name="nickname" required minlength="2" maxlength="30" value="${safeText(member.nickname)}"></div><div class="nj-field"><label for="nfBio">一句话介绍</label><textarea id="nfBio" name="bio" maxlength="160" placeholder="你喜欢怎样的奶蛙？">${safeText(member.bio || "")}</textarea></div><button class="btn btn-hot" type="submit">保存个人资料</button><p id="nfProfileStatus" class="nf-form-status" role="status"></p></form>`), document.querySelectorAll("[data-profile-avatar]").forEach((button) => button.onclick = () => {
+  openModal(`<span class="dialog-tag">MY CREATOR PROFILE</span><h2 id="dialogTitle">让大家认识你。</h2><form id="nfProfileForm" class="nj-form"><img decoding="async" loading="lazy"  id="nfAvatarPreview" class="nf-profile-preview" src="${safeText(nfAvatar(member))}" alt="头像预览"><span class="nj-form-note">选一位岛民作为头像，或上传自己的图片。</span><div class="nf-avatar-picker">${CHARACTERS.map((character) => character.id).map((id) => `<button type="button" data-profile-avatar="${id}" class="${chosen === id && !avatar ? "active" : ""}" aria-label="选择${id}头像"><img decoding="async" loading="lazy"  src="${safeText(njArtwork(id))}" alt="枣物岛头像"></button>`).join("")}</div><div class="nj-field"><label for="nfAvatarFile">上传头像（选填）</label><input id="nfAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="nj-field"><label for="nfNickname">公开昵称 *</label><input id="nfNickname" name="nickname" required minlength="2" maxlength="30" value="${safeText(member.nickname)}"></div><div class="nj-field"><label for="nfBio">一句话介绍</label><textarea id="nfBio" name="bio" maxlength="160" placeholder="你喜欢怎样的奶蛙？">${safeText(member.bio || "")}</textarea></div><button class="btn btn-hot" type="submit">保存个人资料</button><p id="nfProfileStatus" class="nf-form-status" role="status"></p></form>`), document.querySelectorAll("[data-profile-avatar]").forEach((button) => button.onclick = () => {
     chosen = button.dataset.profileAvatar, avatar = "", document.getElementById("nfAvatarFile").value = "", document.getElementById("nfAvatarPreview").src = njArtwork(chosen), document.querySelectorAll("[data-profile-avatar]").forEach((item) => item.classList.toggle("active", item === button));
   });
   const fileInput = document.getElementById("nfAvatarFile");
@@ -1499,7 +1488,7 @@ function uxSync() {
   const hasImage = !!(fusionImage || !customUpload && selected), changed = !!(fusionImage && uxResultSettings && uxSettings() !== uxResultSettings), choosing = $("#referenceChoose");
   choosing.disabled = fusionBusy || uxUploadBusy, choosing.textContent = uxUploadBusy ? "正在读取图片…" : customUpload ? "更换参考图片" : "选择参考图片", $("#referenceDropzone").setAttribute("aria-busy", String(uxUploadBusy)), $("#referenceDropzone").classList.toggle("selected", !!customUpload), $("#referenceUploadSummary").hidden = !customUpload, $("#referenceNext").hidden = !customUpload, $("#removeReference").disabled = fusionBusy || uxUploadBusy, $("#referenceNext").disabled = fusionBusy || uxUploadBusy, customUpload && ($("#referenceUploadThumb").src = customUpload.data, $("#referenceUploadName").textContent = customUpload.name);
   const source = $("#fusionSourceImage"), src = customUpload?.data || selected?.reference || selected?.image || FUSION_MASCOT_IMAGE;
-  source.getAttribute("src") !== src && (source.src = src), $("#fusionSourceImage").alt = customUpload ? "你选择的参考图片" : "当前选中的预设奶蛙参考图", $("#sourceBadge").textContent = customUpload ? "已选择参考图" : "预设角色参考", $("#sourceCaption").textContent = customUpload ? "参考图：" + customUpload.name : (selected?.name || "奶蛙") + " · 当前生成会使用这张参考图";
+  source.getAttribute("src") !== src && (source.src = src), $("#fusionSourceImage").alt = customUpload ? "你选择的参考图片" : "当前选中的角色参考图", $("#sourceBadge").textContent = customUpload ? "已选择参考图" : "预设角色参考", $("#sourceCaption").textContent = customUpload ? "参考图：" + customUpload.name : (selected?.name || "奶蛙") + " · 当前生成会使用这张参考图";
   const status = $("#fusionStatus"), helper = $("#fusionHelper");
   $("#generateFusion").setAttribute("aria-busy", String(fusionBusy)), $("#fusionResultWrap").setAttribute("aria-busy", String(fusionBusy)), $("#generateFusion").textContent = fusionBusy ? "正在生成，请稍候…" : fusionPendingJob() ? "继续查看生成结果" : changed ? "按新设定重新生成" : fusionKind === "ai" ? "再生成一张奶蛙二创图" : "生成角色二创图", fusionBusy ? (uxGenerationStarted || (uxGenerationStarted = Date.now(), uxGenerationTimer = setInterval(uxWaitTime, 1e3)), uxWaitTime()) : (clearInterval(uxGenerationTimer), uxGenerationTimer = 0, uxGenerationStarted = 0, $("#uxGenerationTime").hidden = true, status.textContent = changed ? "设定已调整 · 已保留上一张结果" : fusionKind === "ai" ? "二创图片已生成" : fusionKind === "imported" ? "成品图已导入" : fusionKind === "demo" ? "预先生成的示例" : customUpload ? "参考图已就绪 · 等待生成" : "预设示例 · 尚未生成新图", helper.dataset.error !== "true" && (helper.textContent = changed ? "当前图片已保留。新设定还未应用，点击「按新设定重新生成」后才会产生新结果。" : fusionKind === "ai" ? "这张二创图已经就绪。可以收藏、下载，或继续制作 3D 模型。" : fusionKind === "imported" ? "这是你导入的成品图，可直接收藏、下载或制作 3D 模型。" : customUpload ? "参考图已选好。点击上方「生成角色二创图」开始；选择图片本身不会提交生成任务。" : "正在查看预设示例。你可以使用当前参考图生成新图，也可以在左侧换成自己的图片。")), $("#saveCreation").textContent = "♡ 收藏图片", $("#downloadFusion").textContent = "↓ 下载图片", $("#saveCreation").disabled = !hasImage || fusionBusy, $("#downloadFusion").disabled = !hasImage || fusionBusy, $("#generate3D").textContent = modelBusy ? "模型处理中…" : "⬡ 生成 3D 模型", $("#generate3D").disabled = !hasImage || fusionBusy || modelBusy;
   const importLabel = $("#generatedImageUpload").closest("label");
@@ -1563,7 +1552,7 @@ function setupUserExperience() {
   }, $("#referenceChoose").onclick = () => {
     !fusionBusy && !uxUploadBusy && $("#referenceUpload").click();
   }, $("#removeReference").onclick = () => {
-    selectCharacter(selected?.id || "nezha"), uxUploadMessage("已移除上传图片，恢复为预设角色参考。"), $("#referenceChoose").focus({ preventScroll: true });
+    selectCharacter(selected?.id || "raccoon-frog"), uxUploadMessage("已移除上传图片，恢复为预设角色参考。"), $("#referenceChoose").focus({ preventScroll: true });
   }, $("#referenceNext").onclick = () => {
     $(".fusion-actions").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" }), $("#generateFusion").focus({ preventScroll: true });
   };
@@ -1619,7 +1608,7 @@ function setupUserExperience() {
   const branding = () => document.body.classList.toggle("ux-host-branding", !!document.getElementById("nl-badge-frame"));
   branding(), new MutationObserver(branding).observe(document.body, { childList: true }), uxSync();
 }
-window.NAIWA_HERO_REFERENCES = {"nezha":"/zaowu-island/assets/hero-nezha-d960cbab2ddc5b3b.webp","goku":"/zaowu-island/assets/sleepy-cat.webp","sailor":"/zaowu-island/assets/star-pocket.webp","ultra":"/zaowu-island/assets/signal-robot.webp","sakura":"/zaowu-island/assets/cloud-monster.webp"};
+window.NAIWA_HERO_REFERENCES = {"spider-frog":"/zaowu-island/assets/cast/spider-frog.webp","raccoon-frog":"/zaowu-island/assets/cast/raccoon-frog.webp","titan-frog":"/zaowu-island/assets/cast/titan-frog.webp","yellow-frog":"/zaowu-island/assets/cast/yellow-frog.webp","red-frog":"/zaowu-island/assets/cast/red-frog.webp","tree-frog":"/zaowu-island/assets/cast/tree-frog.webp"};
 let nrEpoch = 0, nrPasteInput = null, nrVersionPending = false;
 function nrClearPayer() {
   nrEpoch++, fusionRemember(null);

@@ -19,7 +19,7 @@
       id: "island-showcase",
       title: "首批岛民报到！你想把谁做成桌面搭子？",
       category: "showcase",
-      body: "奶蛙、橘星巡航员和信号小机灵都带着各自的灵感登岛了。去二创广场看看这批角色，你最想把谁摆在桌上？"
+      body: "蜘蛛蛙、绿衣浣熊和绿衣大佬结伴来了，原版奶蛙也带着两套新战衣登场。去二创广场看看，你最想把谁摆在桌上？"
     },
     {
       id: "island-print",
@@ -30,7 +30,7 @@
   ].map((topic) => ({
     ...topic,
     excerpt: topic.body,
-    author: { nickname: "枣岛助手", avatarPreset: "ultra" },
+    author: { nickname: "枣岛助手", avatarPreset: "raccoon-frog" },
     isBot: true,
     createdAt: "2026-11-27T10:00:00+08:00",
     replyCount: 0,
