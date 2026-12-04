@@ -44,6 +44,60 @@
   gap: 8px;
 }
 
+.island-header-login {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 12px;
+  color: #63402e;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.island-header-login[hidden] { display: none; }
+.island-header-login:hover { background: #fff0d9; }
+
+.island-profile-details {
+  margin-top: 19px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #efdbca;
+  border-radius: 23px;
+  background: #fffaf4;
+}
+
+.island-profile-details header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.island-profile-details h2 { margin: 0; font-size: clamp(20px, 3vw, 26px); }
+.island-profile-details p { margin: 4px 0 0; color: #765745; font-size: 14px; }
+.island-profile-details .btn { flex: 0 0 auto; min-height: 44px; }
+
+.island-profile-details dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.island-profile-details dl div {
+  display: grid;
+  gap: 5px;
+  padding: 13px 14px;
+  border: 1px solid #f0e2d3;
+  border-radius: 13px;
+}
+
+.island-profile-details dt { color: #765745; font-size: 13px; }
+.island-profile-details dd { margin: 0; overflow-wrap: anywhere; font-weight: 750; }
+
 .island-profile-overview { margin-top: 28px; }
 .island-profile-overview h2,
 .island-profile-section h2 { margin: 0; font-size: clamp(20px, 3vw, 26px); }
@@ -86,8 +140,7 @@
 .island-phone-dialog { max-width: 520px; margin-inline: auto; padding: 10px 2px; }
 .island-phone-dialog h2 { margin: 0 0 10px; }
 .island-phone-dialog p { color: #765745; margin: 0 0 14px; }
-.island-phone-dialog form > label,
-.island-phone-dialog #islandCodeFields > label { display: block; margin: 14px 0 7px; font-size: 14px; font-weight: 700; }
+.island-phone-dialog form > label { display: block; margin: 13px 0 6px; font-size: 14px; font-weight: 700; }
 .island-phone-dialog input {
   min-width: 0;
   width: 100%;
@@ -100,7 +153,8 @@
 }
 .island-phone-dialog input:focus-visible { outline: 2px solid #af5835; outline-offset: 2px; }
 .island-phone-field,
-.island-code-field { display: flex; align-items: center; gap: 8px; }
+.island-code-field,
+.island-password-field { display: flex; align-items: center; gap: 8px; }
 .island-phone-field span {
   display: inline-flex;
   align-items: center;
@@ -110,11 +164,93 @@
   background: #ffedcf;
   font-weight: 700;
 }
-.island-phone-change { margin-top: 7px; color: #874127; text-decoration: underline; padding: 0; background: none; border: 0; }
 .island-code-field button { flex: 0 0 auto; padding-inline: 12px; font-size: 13px; }
 .island-phone-status { min-height: 1.4em; margin: 10px 0 !important; font-size: 14px; }
 .island-phone-dialog input:disabled,
 .island-phone-dialog button:disabled { opacity: .58; cursor: default; }
+
+.dialog:has(.island-auth-dialog) {
+  width: min(810px, 100%);
+  max-height: min(800px, 93dvh);
+}
+
+.dialog-scroll:has(.island-auth-dialog) { padding: 0; }
+
+.island-auth-dialog {
+  display: grid;
+  grid-template-columns: minmax(215px, .85fr) minmax(0, 1.15fr);
+  background: #fffaf3;
+}
+
+.island-auth-brand {
+  display: flex;
+  gap: 18px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 28px;
+  text-align: center;
+  border-radius: 20px;
+  margin: 10px;
+  background: radial-gradient(circle at 50% 36%, #fff7d7 0, #ffedb1 64%, #fddf9b 100%);
+}
+
+.island-auth-brand img {
+  width: clamp(104px, 17vw, 180px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 5px solid #fff9ec;
+  border-radius: 50%;
+  box-shadow: 0 10px 28px #a66d3731;
+}
+
+.island-auth-brand strong { font-size: clamp(23px, 3vw, 33px); color: #54352a; }
+.island-auth-brand p { margin: 4px 0 0; color: #6e4835; font-size: 15px; }
+
+.island-auth-panel {
+  width: 100%;
+  max-width: none;
+  align-self: center;
+  padding: 36px 34px 27px 25px;
+}
+.island-auth-panel h2 { font-size: clamp(22px, 3vw, 28px); margin: 0 0 4px; }
+.island-auth-panel > p { margin: 0 0 10px; }
+.island-auth-panel input { min-height: 44px; padding-block: 10px; }
+.island-auth-panel .island-phone-field span { min-height: 44px; padding-block: 10px; }
+.island-password-field { position: relative; }
+.island-password-field input { padding-right: 78px; }
+.island-password-field button {
+  position: absolute;
+  inset-inline-end: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #874127;
+  font: inherit;
+  font-weight: 700;
+  font-size: 12px;
+}
+.island-phone-status[data-error="true"] { color: #9b3a2a; }
+.island-auth-panel .island-phone-status:empty { display: none; }
+.island-auth-submit { width: 100%; min-height: 44px; margin-top: 10px; }
+.island-auth-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-top: 9px; }
+.island-auth-links button {
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #874127;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+}
+.island-auth-links button:hover { text-decoration: underline; }
+.island-auth-notice { margin: 0 !important; text-align: center; font-size: 12px !important; }
 
 @media (max-width: 870px) {
   .island-profile-hero { grid-template-columns: auto minmax(0, 1fr); }
@@ -127,4 +263,22 @@
   .island-profile-actions { grid-column: 1 / -1; }
   .island-profile-actions .btn { width: auto; min-height: 44px; }
   .island-profile-overview { margin-top: 22px; }
+  .island-profile-details dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .island-profile-details dl div { padding: 10px; }
+  .island-auth-dialog { grid-template-columns: minmax(0, 1fr); }
+  .island-auth-brand {
+    flex-direction: row;
+    gap: 10px;
+    justify-content: flex-start;
+    margin: 7px;
+    padding: 11px 44px 11px 12px;
+    border-radius: 15px;
+    text-align: start;
+  }
+  .island-auth-brand img { width: 51px; border-width: 2px; }
+  .island-auth-brand strong { font-size: 20px; }
+  .island-auth-brand p { margin-top: 1px; font-size: 12px; }
+  .island-auth-panel { padding: 12px 16px 17px; }
+  .island-auth-panel input { font-size: 16px; }
+  .island-header-login { padding-inline: 7px; }
 }

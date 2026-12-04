@@ -99,7 +99,7 @@ function openCharacterModal(c) {
   if (c.id === "gold-frog") $("#modalCreate").remove();
   $("#modalSave").onclick = () => { savePreset(c); closeModal(); };
   const viewer = $("#islandCastModel");
-  import("/zaowu-island/assets/island-cast-viewer.mjs?v=zaowu-island-7")
+  import("/zaowu-island/assets/island-cast-viewer.mjs?v=zaowu-island-8")
     .then(({ mountCastModel }) => {
       if (viewer.isConnected && !$("#dialogBackdrop").hidden) return mountCastModel(viewer, c.model);
     })
@@ -2250,6 +2250,7 @@ function setupWorkshopWorkspace() {
   } }, wsSync(), wsRestoreExisting();
 }
 const islandAccountSessionKey = "zaowu-account-session";
+const islandGuestNameKey = "zaowu-guest-nickname";
 const islandAccountBase = location.hostname === "127.0.0.1"
   ? location.origin + "/api/island-account/"
   : "https://zaowu-island-api.netlify.app/api/island-account/";
@@ -2295,6 +2296,8 @@ function updateIslandAccount(account, initial = false) {
   }
   const nav = $("#quickCollection");
   nav.setAttribute("aria-label", account ? account.nickname + "的个人主页" : "打开个人主页");
+  const loginButton = $("#islandHeaderLogin");
+  if (loginButton) loginButton.hidden = Boolean(account);
   if (location.hash === "#/profile") renderIslandProfile();
 }
 
@@ -2307,10 +2310,28 @@ async function refreshIslandAccount(initial = false) {
   return data;
 }
 
+function islandGuestName() {
+  try { return localStorage.getItem(islandGuestNameKey) || ""; } catch { return ""; }
+}
+
+function islandJoinDate(account) {
+  if (!account?.createdAt) return "—";
+  const date = new Date(account.createdAt);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Shanghai" })
+    : "—";
+}
+
+function islandPhoneLabel(phone) {
+  if (!phone) return "—";
+  return phone.replace(/^(?:\+86)?(1\d{2})\d{4}(\d{4})$/, "$1****$2");
+}
+
 function renderIslandProfile() {
   const root = $("#nfProfile");
   if (!root) return;
   const account = window.NaiwaAccount.current;
+  const name = account?.nickname || islandGuestName();
   const archivedTasks = wsReadHistory();
   const taskCount = archivedTasks.length;
   const entries = readSaved();
@@ -2324,12 +2345,23 @@ function renderIslandProfile() {
     <section class="island-profile-hero">
       <img class="island-profile-avatar" src="/zaowu-island/assets/cast/avatar.webp" width="120" height="120" alt="">
       <div class="island-profile-intro">
-        <h1>${account ? safeText(account.nickname) + "的造物间" : "欢迎回到你的造物间"}</h1>
-        <p>${account ? safeText(account.phone) + " · 已登录" : "收藏、作品和建模记录，来这里接着造。"}</p>
+        <h1>${name ? safeText(name) + "的造物间" : "欢迎回到你的造物间"}</h1>
+        <p>${account ? "欢迎回岛，今天接着造。" : "收藏、作品和建模记录，来这里接着造。"}</p>
       </div>
       <div class="island-profile-actions">${account
-        ? '<button type="button" class="btn btn-outline" data-island-account="nickname">编辑昵称</button><button type="button" class="btn btn-outline" data-island-account="logout">退出登录</button>'
-        : '<button type="button" class="btn btn-hot" data-island-account="phone">手机号登录 / 注册 ↗</button>'}</div>
+        ? '<button type="button" class="btn btn-outline" data-island-account="logout">退出登录</button>'
+        : '<button type="button" class="btn btn-hot" data-island-account="login">手机号登录</button><button type="button" class="btn btn-outline" data-island-account="register">注册账号</button>'}</div>
+    </section>
+    <section class="island-profile-details" aria-labelledby="islandDetailsTitle">
+      <header><div><h2 id="islandDetailsTitle">基本资料</h2>${account ? "" : '<p>访客昵称保存在当前浏览器。</p>'}</div>
+        <button type="button" class="btn btn-outline" data-island-account="nickname">编辑昵称</button>
+      </header>
+      <dl>
+        <div><dt>昵称</dt><dd>${safeText(name || "岛上访客")}</dd></div>
+        <div><dt>绑定手机号</dt><dd>${safeText(islandPhoneLabel(account?.phone))}</dd></div>
+        <div><dt>账号状态</dt><dd>${account ? "已登录" : "访客"}</dd></div>
+        <div><dt>注册日期</dt><dd>${safeText(islandJoinDate(account))}</dd></div>
+      </dl>
     </section>
     <section class="island-profile-overview" aria-labelledby="islandOverviewTitle">
       <h2 id="islandOverviewTitle">今天想接着造什么？</h2>
@@ -2342,117 +2374,184 @@ function renderIslandProfile() {
   $("#assetHistory").hidden = false;
 }
 
-async function openIslandPhone() {
+const islandAuthViews = {
+  login: { title: "登录枣物岛账号", hint: "用手机号和密码回到你的造物间。", submit: "登录" },
+  register: { title: "注册枣物岛账号", hint: "验证手机号，再设一个登录密码。", submit: "注册并登录" },
+  reset: { title: "重置登录密码", hint: "验证绑定的手机号，再设置新密码。", submit: "重置并登录" }
+};
+
+async function openIslandPhone(mode = "login", preservedPhone = "") {
+  const view = islandAuthViews[mode] || islandAuthViews.login;
+  const needsSms = mode !== "login";
   openModal(`
-    <div class="island-phone-dialog">
-      <h2 id="dialogTitle">用手机号上岛</h2>
-      <p>输入手机号和短信验证码，首次验证会创建你的枣物岛账号。</p>
-      <form id="islandPhoneForm">
-        <label for="islandPhoneNumber">中国大陆手机号</label>
-        <div class="island-phone-field"><span>+86</span><input id="islandPhoneNumber" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="1[3-9][0-9]{9}" maxlength="11" required disabled placeholder="输入 11 位手机号"></div>
-        <div id="islandCodeFields" hidden>
-          <label for="islandPhoneCode">短信验证码</label>
-          <div class="island-code-field"><input id="islandPhoneCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" disabled placeholder="6 位验证码"><button type="button" class="btn btn-outline" id="islandResendCode" disabled>重新发送</button></div>
-          <button type="button" class="island-phone-change" id="islandChangePhone">更换手机号</button>
+    <div class="island-auth-dialog">
+      <div class="island-auth-brand">
+        <img src="/zaowu-island/assets/cast/avatar.webp" width="180" height="180" alt="枣物岛 Logo">
+        <div><strong>枣物岛</strong><p>大枣大造，脑洞成真。</p></div>
+      </div>
+      <div class="island-phone-dialog island-auth-panel">
+        <h2 id="dialogTitle">${view.title}</h2>
+        <p>${view.hint}</p>
+        <form id="islandPhoneForm">
+          <label for="islandPhoneNumber">中国大陆手机号</label>
+          <div class="island-phone-field"><span>+86</span><input id="islandPhoneNumber" name="phone" type="tel" inputmode="numeric" autocomplete="username" pattern="1[3-9][0-9]{9}" maxlength="11" required disabled placeholder="11 位手机号"></div>
+          ${needsSms ? `<label for="islandPhoneCode">短信验证码</label>
+            <div class="island-code-field"><input id="islandPhoneCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required disabled placeholder="6 位验证码"><button type="button" class="btn btn-outline" id="islandSendCode" disabled>获取验证码</button></div>` : ""}
+          <label for="islandPassword">${mode === "login" ? "密码" : "新密码"}</label>
+          <div class="island-password-field">
+            <input id="islandPassword" name="password" type="password" autocomplete="${needsSms ? "new-password" : "current-password"}" maxlength="128" ${needsSms ? 'minlength="8"' : ''} required disabled placeholder="${needsSms ? "至少 8 个字符" : "输入登录密码"}">
+            <button type="button" id="islandPasswordToggle" aria-controls="islandPassword" aria-pressed="false" disabled>显示密码</button>
+          </div>
+          <p id="islandPhoneStatus" class="island-phone-status" role="status">正在检查账号服务…</p>
+          <button type="submit" class="btn btn-hot island-auth-submit" disabled>${view.submit}</button>
+        </form>
+        <div class="island-auth-links">
+          ${mode === "login" ? '<button type="button" data-auth-view="reset">忘记密码</button>' : '<button type="button" data-auth-view="login">返回登录</button>'}
+          ${mode === "register" ? "" : '<button type="button" data-auth-view="register">我要注册</button>'}
         </div>
-        <p id="islandPhoneStatus" class="island-phone-status" role="status" aria-live="polite">正在检查短信服务…</p>
-        <button type="submit" class="btn btn-hot" disabled>获取短信验证码</button>
-      </form>
+        <p class="island-auth-notice">手机号用于账号登录和验证。</p>
+      </div>
     </div>`);
   const form = $("#islandPhoneForm");
-  const phone = form.elements.phone, code = form.elements.code;
-  const status = form.querySelector("#islandPhoneStatus");
-  const fields = form.querySelector("#islandCodeFields");
+  const panel = form.closest(".island-auth-panel");
+  const { phone, code, password } = form.elements;
+  const status = $("#islandPhoneStatus");
   const submit = form.querySelector('[type="submit"]');
-  const resend = form.querySelector("#islandResendCode");
-  let challenge = "", retryAt = 0, timer, busy = false;
-  function updateResend() {
+  const sendCode = $("#islandSendCode");
+  const showPassword = $("#islandPasswordToggle");
+  phone.value = preservedPhone;
+  let challenge = "", retryAt = 0, timer, busy = false, available = false;
+
+  function setControls() {
     clearTimeout(timer);
     if (!form.isConnected) return;
+    phone.disabled = password.disabled = showPassword.disabled = !available;
+    phone.readOnly = password.readOnly = busy;
+    submit.disabled = !available || busy || needsSms && !challenge;
+    if (!sendCode) return;
+    code.disabled = !available;
+    code.readOnly = busy;
     const seconds = Math.max(0, Math.ceil((retryAt - Date.now()) / 1000));
-    resend.disabled = busy || seconds > 0;
-    resend.textContent = seconds ? seconds + " 秒后重发" : "重新发送";
-    if (seconds) timer = setTimeout(updateResend, 250);
+    sendCode.disabled = !available || busy || seconds > 0;
+    sendCode.textContent = seconds ? seconds + " 秒后重发" : challenge ? "重新发送" : "获取验证码";
+    if (seconds) timer = setTimeout(setControls, 500);
   }
-  async function submitPhone(verify) {
-    if (busy || !phone.checkValidity()) return;
-    busy = submit.disabled = resend.disabled = true;
-    status.textContent = verify ? "正在核对验证码…" : "正在派送短信…";
-    try {
-      if (verify) {
-        const result = await islandAccountRequest("verify", { phone: phone.value, code: code.value, challenge });
-        setIslandAccountToken(result.token);
-        updateIslandAccount(result.account);
-        if (form.isConnected) closeModal();
-        location.hash = "#/profile";
-        toast("登录成功，来接着造吧！");
-      } else {
-        const result = await islandAccountRequest("send", { phone: phone.value });
-        if (!form.isConnected) return;
-        challenge = result.challenge;
-        retryAt = Date.now() + result.retryAfter * 1000;
-        phone.readOnly = true;
-        fields.hidden = false;
-        code.disabled = false;
-        code.required = true;
-        code.value = "";
-        submit.textContent = "验证并登录";
-        status.textContent = "验证码已发送，" + Math.ceil(result.expiresIn / 60) + " 分钟内有效。";
-        code.focus();
-      }
-    } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      busy = submit.disabled = false;
-      updateResend();
-    }
+
+  function setMessage(message, error = false) {
+    status.textContent = message;
+    status.dataset.error = String(error);
   }
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    void submitPhone(Boolean(challenge));
-  });
-  resend.addEventListener("click", () => void submitPhone(false));
-  form.querySelector("#islandChangePhone").addEventListener("click", () => {
-    if (busy) return;
+
+  for (const button of panel.querySelectorAll("[data-auth-view]")) {
+    button.onclick = () => {
+      if (!busy) void openIslandPhone(button.dataset.authView, phone.value);
+    };
+  }
+  showPassword.onclick = () => {
+    const visible = password.type === "password";
+    password.type = visible ? "text" : "password";
+    showPassword.textContent = visible ? "隐藏密码" : "显示密码";
+    showPassword.setAttribute("aria-pressed", String(visible));
+  };
+  phone.addEventListener("input", () => {
+    if (!challenge) return;
     challenge = "";
-    fields.hidden = code.disabled = true;
-    code.required = phone.readOnly = false;
-    submit.textContent = "获取短信验证码";
-    status.textContent = "";
-    phone.focus();
+    code.value = "";
+    setMessage("手机号已修改，请重新获取验证码。");
+    setControls();
+  });
+  if (sendCode) sendCode.onclick = async () => {
+    if (!available || busy || !phone.reportValidity()) return;
+    busy = true;
+    setControls();
+    setMessage("正在派送短信…");
+    try {
+      const result = await islandAccountRequest("send", { phone: phone.value, purpose: mode });
+      if (!form.isConnected) return;
+      challenge = result.challenge;
+      retryAt = Date.now() + result.retryAfter * 1000;
+      code.value = "";
+      setMessage("验证码已发送，" + Math.ceil(result.expiresIn / 60) + " 分钟内有效。");
+      code.focus();
+    } catch (error) {
+      setMessage(error.message, true);
+    } finally {
+      busy = false;
+      setControls();
+    }
+  };
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!available || busy || needsSms && !challenge) return;
+    busy = true;
+    setControls();
+    setMessage(needsSms ? "正在核对验证码…" : "正在登录…");
+    try {
+      const body = { phone: phone.value, password: password.value };
+      const result = needsSms
+        ? await islandAccountRequest("verify", { ...body, purpose: mode, challenge, code: code.value })
+        : await islandAccountRequest("login", body);
+      if (!form.isConnected) return;
+      setIslandAccountToken(result.token);
+      updateIslandAccount(result.account);
+      closeModal();
+      location.hash = "#/profile";
+      toast("登录成功，来接着造吧！");
+    } catch (error) {
+      setMessage(error.message, true);
+    } finally {
+      busy = false;
+      setControls();
+    }
   });
   try {
-    const { phoneReady } = await refreshIslandAccount();
+    const { phoneReady, passwordReady } = await refreshIslandAccount();
     if (!form.isConnected) return;
-    phone.disabled = submit.disabled = !phoneReady;
-    status.textContent = phoneReady ? "" : "手机号验证还在筹备，先逛逛枣物岛吧。";
-    if (phoneReady) phone.focus();
+    available = needsSms ? phoneReady === true : passwordReady === true;
+    setControls();
+    setMessage(available ? "" : needsSms
+      ? "短信服务尚未开通。你可以先用访客身份在造物间设置昵称。"
+      : "手机号登录尚未开通。你可以先用访客身份在造物间设置昵称。");
+    if (available) phone.focus();
+    else panel.querySelector("[data-auth-view]")?.focus();
   } catch (error) {
-    status.textContent = error.message;
+    setMessage(error.message, true);
   }
 }
 
 function editIslandNickname() {
   const account = window.NaiwaAccount.current;
-  if (!account) return;
   openModal(`<div class="island-phone-dialog"><h2 id="dialogTitle">换个岛上昵称</h2>
+    ${account ? "" : "<p>这个访客昵称只保存在当前浏览器。</p>"}
     <form id="islandNicknameForm"><label for="islandNicknameInput">昵称</label>
     <input id="islandNicknameInput" name="nickname" required maxlength="20">
     <p class="island-phone-status" role="status"></p><button class="btn btn-hot">保存昵称</button></form></div>`);
   const form = $("#islandNicknameForm");
-  form.elements.nickname.value = account.nickname;
+  form.elements.nickname.value = account?.nickname || islandGuestName();
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const button = form.querySelector("button");
+    const nickname = form.elements.nickname.value.trim();
+    const status = form.querySelector('[role="status"]');
+    if (!nickname || [...nickname].length > 20 || /\p{C}/u.test(nickname)) {
+      status.textContent = "请输入 1 到 20 个字的昵称。";
+      return;
+    }
     button.disabled = true;
     try {
-      const result = await islandAccountRequest("nickname", { nickname: form.elements.nickname.value });
-      if (window.NaiwaAccount.current?.id !== account.id) return;
-      updateIslandAccount(result.account);
+      if (account) {
+        const result = await islandAccountRequest("nickname", { nickname });
+        if (window.NaiwaAccount.current?.id !== account.id) return;
+        updateIslandAccount(result.account);
+      } else {
+        localStorage.setItem(islandGuestNameKey, nickname);
+        renderIslandProfile();
+      }
       if (form.isConnected) closeModal();
+      $("#nfProfile [data-island-account=nickname]")?.focus();
       toast("昵称改好了！");
     } catch (error) {
-      form.querySelector('[role="status"]').textContent = error.message;
+      status.textContent = account ? error.message : "当前浏览器无法保存访客昵称。";
     } finally {
       button.disabled = false;
     }
@@ -2476,11 +2575,22 @@ async function logoutIslandAccount(button) {
 }
 
 function setupAccount() {
+  const avatar = $("#quickCollection");
+  const loginButton = document.createElement("button");
+  loginButton.type = "button";
+  loginButton.id = "islandHeaderLogin";
+  loginButton.className = "island-header-login";
+  loginButton.textContent = "登录";
+  loginButton.setAttribute("aria-label", "登录或注册枣物岛账号");
+  loginButton.dataset.islandAccount = "login";
+  avatar.before(loginButton);
   if (islandAccountToken) window.NaiwaAccount.ready = refreshIslandAccount(true).catch(() => null);
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-island-account]");
     if (!button) return;
-    if (button.dataset.islandAccount === "phone") void openIslandPhone();
+    if (button.dataset.islandAccount === "login" || button.dataset.islandAccount === "register") {
+      void openIslandPhone(button.dataset.islandAccount);
+    }
     if (button.dataset.islandAccount === "nickname") editIslandNickname();
     if (button.dataset.islandAccount === "logout") void logoutIslandAccount(button);
   });
